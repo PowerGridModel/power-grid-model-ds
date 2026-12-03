@@ -31,8 +31,6 @@ _RESERVED_COLUMN_NAMES: set = set(dir(np.array([]))).union({"data"})
 _DEFAULT_STR_LENGTH: int = 50
 _MAX_DATA_SIZE: int = 3
 
-Column = NDArray
-
 Self = TypeVar("Self", bound="FancyArray")
 
 
