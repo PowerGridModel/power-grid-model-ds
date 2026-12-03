@@ -4,6 +4,7 @@
 
 import logging
 from collections.abc import Generator
+from typing import Any, Self
 
 import rustworkx as rx
 from rustworkx import NoEdgeBetweenNodes
@@ -24,6 +25,20 @@ class RustworkxGraphModel(BaseGraphModel):
         self._graph: rx.PyGraph = rx.PyGraph()
         self._internal_to_external: dict[int, int] = {}
         self._external_to_internal: dict[int, int] = {}
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Deep-copy the wrapper while using rustworkx's native graph copy."""
+        if id(self) in memo:
+            return memo[id(self)]
+
+        copied = type(self)(active_only=self.active_only)
+        # PyGraph.copy() is shallow; our node data are ints and edge data are None.
+        copied._graph = self._graph.copy()  # noqa: SLF001
+        copied._internal_to_external = self._internal_to_external.copy()  # noqa: SLF001
+        copied._external_to_internal = self._external_to_internal.copy()  # noqa: SLF001
+        copied._three_winding_nodes = self._three_winding_nodes.copy()  # noqa: SLF001
+        memo[id(self)] = copied
+        return copied
 
     @property
     def nr_nodes(self) -> int:
