@@ -6,24 +6,10 @@
 
 from typing import ClassVar, Self, dataclass_transform, get_type_hints
 
+from power_grid_model_ds import Grid
 from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
-
-
-def _add_line(grid, line):
-    pass
-
-def _add_transformer(grid, transformer):
-    pass
-
-
-def add_branch(grid, branch):
-    _add_line(grid, branch)
-    _add_transformer(grid, branch)
-
-
-
-
+from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph
 
 
 @dataclass_transform(kw_only_default=True)
@@ -31,23 +17,33 @@ class BaseGrid:
     """Base class for grids whose arrays are declared by subclass annotations."""
 
     _array_types: ClassVar[dict[str, type[FancyArray]]] = {}
+    _graph_type: ClassVar[type[GraphContainer] | None] = None
 
     def __init_subclass__(cls) -> None:
         super().__init_subclass__()
+        annotations = get_type_hints(cls)
         cls._array_types = {
             name: array_type
-            for name, array_type in get_type_hints(cls).items()
+            for name, array_type in annotations.items()
             if isinstance(array_type, type) and issubclass(array_type, FancyArray)
         }
+        graph_type = annotations.get("graphs")
+        cls._graph_type = (
+            graph_type
+            if isinstance(graph_type, type) and issubclass(graph_type, GraphContainer)
+            else None
+        )
 
-    def __init__(self, **arrays: object) -> None:
-        unknown_arrays = arrays.keys() - self._array_types.keys()
-        if unknown_arrays:
-            names = ", ".join(sorted(unknown_arrays))
-            raise TypeError(f"Unknown arrays for {self.__class__.__name__}: {names}")
+    def __init__(self, **attributes: object) -> None:
+        unknown_fields = attributes.keys() - self._array_types.keys()
+        if self._graph_type is not None:
+            unknown_fields.discard("graphs")
+        if unknown_fields:
+            names = ", ".join(sorted(unknown_fields))
+            raise TypeError(f"Unknown fields for {self.__class__.__name__}: {names}")
 
         for name, array_type in self._array_types.items():
-            array = array_type() if name not in arrays else arrays[name]
+            array = array_type() if name not in attributes else attributes[name]
             if array is None:
                 raise TypeError(f"Expected {name} to be {array_type.__name__}, got None")
             if isinstance(array, FancyArray) and not isinstance(array, array_type):
@@ -55,6 +51,12 @@ class BaseGrid:
             if not isinstance(array, array_type):
                 array = array_type(array)
             setattr(self, name, array)
+
+        if self._graph_type is not None:
+            graphs = self._graph_type.empty() if "graphs" not in attributes else attributes["graphs"]
+            if not isinstance(graphs, self._graph_type):
+                raise TypeError(f"Expected graphs to be {self._graph_type.__name__}, got {type(graphs).__name__}")
+            self.graphs = graphs
 
     @classmethod
     def empty(cls) -> Self:
@@ -90,3 +92,5 @@ class BaseGrid:
 
         if array.size:
             setattr(self, name, fp.concatenate(getattr(self, name), array))
+            if isinstance(self, HasGraphs):
+                add_to_graph(self.graphs, array)

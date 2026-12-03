@@ -8,7 +8,7 @@ import dataclasses
 import warnings
 from collections.abc import Generator
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -152,9 +152,21 @@ class GraphContainer:
                 raise RecordDoesNotExist(f"Found invalid .to_node values in {array.__class__.__name__}")
 
     def _append(self, array: FancyArray) -> None:
-        if isinstance(array, NodeArray):
-            self.add_node_array(array)
-        if isinstance(array, BranchArray):
-            self.add_branch_array(array)
-        if isinstance(array, Branch3Array):
-            self.add_branch3_array(array)
+        add_to_graph(self, array)
+
+
+@runtime_checkable
+class HasGraphs(Protocol):
+    """A grid that exposes a graph container."""
+
+    graphs: GraphContainer
+
+
+def add_to_graph(graphs: GraphContainer, array: FancyArray) -> None:
+    """Update a graph container after adding an array to a grid."""
+    if isinstance(array, NodeArray):
+        graphs.add_node_array(array)
+    elif isinstance(array, BranchArray):
+        graphs.add_branch_array(array)
+    elif isinstance(array, Branch3Array):
+        graphs.add_branch3_array(array)
