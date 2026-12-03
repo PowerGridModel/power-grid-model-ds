@@ -6,9 +6,16 @@
 
 import pytest
 
+from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
 from power_grid_model_ds._core.model.grids.basegrid import BaseGrid
-from power_grid_model_ds.arrays import LineArray, NodeArray, SourceArray
+from power_grid_model_ds.arrays import (
+    LineArray,
+    NodeArray,
+    SourceArray,
+    TransformerArray,
+    TransformerTapRegulatorArray,
+)
 
 
 class MinimalGrid(BaseGrid):
@@ -27,6 +34,12 @@ class GraphEnabledGrid(MinimalGrid):
 class AmbiguousGrid(BaseGrid):
     first_node: NodeArray
     second_node: NodeArray
+
+
+class MultiArrayGrid(BaseGrid):
+    node: NodeArray
+    transformer: TransformerArray
+    transformer_tap_regulator: TransformerTapRegulatorArray
 
 
 def test_base_grid_only_initializes_declared_arrays():
@@ -109,3 +122,89 @@ class TestGridAdd:
             grid.add(node=nodes, line=LineArray.empty(1))
         with pytest.raises(TypeError, match="Pass exactly one array"):
             grid.add(nodes, LineArray.empty(1))
+
+
+class TestGridRemove:
+    def test_removal_priorities(self):
+        assert FancyArray._removal_priority == 1000
+        assert NodeArray._removal_priority == 1
+        assert LineArray._removal_priority == 10
+        assert SourceArray._removal_priority == 100
+
+    def test_removes_arrays_in_priority_order(self, monkeypatch):
+        removal_order: list[type[FancyArray]] = []
+        original_filter_mask = FancyArray.filter_mask
+
+        def record_filter_mask(array: FancyArray, *args, **kwargs):
+            removal_order.append(type(array))
+            return original_filter_mask(array, *args, **kwargs)
+
+        monkeypatch.setattr(FancyArray, "filter_mask", record_filter_mask)
+
+        nodes = NodeArray.empty(1)
+        nodes.id = [1]
+        lines = LineArray.empty(1)
+        lines.id = [10]
+        sources = SourceArray.empty(1)
+        sources.id = [100]
+        grid = ExtendedMinimalGrid(node=nodes, line=lines, source=sources)
+
+        grid.remove([1, 10, 100])
+
+        assert removal_order == [NodeArray, LineArray, SourceArray]
+
+    def test_removes_ids_across_declared_arrays(self):
+        nodes = NodeArray.empty(2)
+        nodes.id = [1, 2]
+        transformers = TransformerArray.empty(1)
+        transformers.id = [10]
+        tap_regulators = TransformerTapRegulatorArray.empty(1)
+        tap_regulators.id = [20]
+        grid = MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+
+        grid.remove([1, 20])
+
+        assert grid.node.id.tolist() == [2]
+        assert grid.transformer.id.tolist() == [10]
+        assert grid.transformer_tap_regulator.size == 0
+
+    def test_keeps_records_with_unrequested_ids(self):
+        nodes = NodeArray.empty(2)
+        nodes.id = [1, 2]
+        transformers = TransformerArray.empty(1)
+        transformers.id = [10]
+        transformers.from_node = [1]
+        transformers.to_node = [2]
+        tap_regulators = TransformerTapRegulatorArray.empty(1)
+        tap_regulators.id = [20]
+        tap_regulators.regulated_object = [10]
+        grid = MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+
+        grid.remove([20])
+
+        assert grid.node.id.tolist() == [1, 2]
+        assert grid.transformer.id.tolist() == [10]
+        assert grid.transformer_tap_regulator.size == 0
+
+    def test_removing_node_id_cascades_to_transformer_and_tap_regulator(self):
+        nodes = NodeArray.empty(2)
+        nodes.id = [1, 2]
+        transformers = TransformerArray.empty(1)
+        transformers.id = [10]
+        transformers.from_node = [1]
+        transformers.to_node = [2]
+        tap_regulators = TransformerTapRegulatorArray.empty(1)
+        tap_regulators.id = [20]
+        tap_regulators.regulated_object = [10]
+        grid = MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+
+        grid.remove([1])
+
+        assert grid.node.id.tolist() == [2]
+        assert grid.transformer.size == 0
+        assert grid.transformer_tap_regulator.size == 0
+
+    def test_rejects_empty_ids(self):
+        nodes = NodeArray.empty(1)
+        with pytest.raises(ValueError, match="Cannot remove records with empty IDs"):
+            MinimalGrid.empty().remove(nodes.id.tolist())

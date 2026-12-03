@@ -47,7 +47,7 @@ from power_grid_model_ds._core.model.dtypes.sensors import (
 
 
 class IdArray(Id, FancyArray):
-    pass
+    _removal_priority = 100
 
 
 class ApplianceArray(IdArray, Appliance):
@@ -79,10 +79,12 @@ class ShuntArray(ApplianceArray, Shunt):
 
 
 class NodeArray(IdArray, Node):
-    pass
+    _removal_priority = 1
 
 
 class BranchArray(IdArray, Branch):
+    _removal_priority = 10
+
     @property
     def node_ids(self):
         """Return both from_node and to_node in one array"""

@@ -93,6 +93,9 @@ class FancyArray(ABC):  # noqa: B024
         class attribute to ensure correct functionality of certain grid helper methods (e.g. grid.merge).
         The _id_columns attribute is inherited and combined with those of the parent classes.
 
+    Note on removal priority:
+        Lower _removal_priority values are processed before higher values when removing dependent arrays.
+
     Example:
         >>> class MyArray(FancyArray):
         >>>     name: NDArray[np.str_]
@@ -106,6 +109,7 @@ class FancyArray(ABC):  # noqa: B024
     _defaults: ClassVar[dict[str, Any]] = {}
     _str_lengths: ClassVar[dict[str, int]] = {}
     _id_columns: ClassVar[set[str]] = set()
+    _removal_priority: ClassVar[int] = 1000
 
     def __init__(self, *args, data: NDArray | None = None, **kwargs):
         if data is None:

@@ -9,6 +9,7 @@ from typing import ClassVar, Self, dataclass_transform, get_type_hints
 from power_grid_model_ds import Grid
 from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
+from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph
 
 
@@ -63,8 +64,9 @@ class BaseGrid:
         """Create a grid with all declared arrays empty."""
         return cls()
 
-    def add(self, *args: FancyArray, **named_arrays: FancyArray) -> None:
-        """Add records to a declared array, inferring its field or naming it explicitly."""
+    def _resolve_array_input(
+        self, args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
+    ) -> tuple[str, FancyArray]:
         if args and named_arrays:
             raise TypeError("Pass an array positionally or name its field, not both")
         if len(args) + len(named_arrays) != 1:
@@ -90,7 +92,40 @@ class BaseGrid:
             if not isinstance(array, array_type):
                 raise TypeError(f"Expected {name} to be {array_type.__name__}, got {type(array).__name__}")
 
+        return name, array
+
+    def add(self, *args: FancyArray, **named_arrays: FancyArray) -> None:
+        """Add records to a declared array, inferring its field or naming it explicitly."""
+        name, array = self._resolve_array_input(args, named_arrays)
+
         if array.size:
             setattr(self, name, fp.concatenate(getattr(self, name), array))
             if isinstance(self, HasGraphs):
                 add_to_graph(self.graphs, array)
+
+    def remove(self, ids: list[int]) -> None:
+        """Remove matching rows in priority order, cascading their IDs to later arrays."""
+        if not ids:
+            return
+        ids_to_remove = set(ids)
+        if EMPTY_ID in ids_to_remove:
+            raise ValueError("Cannot remove records with empty IDs")
+
+        ordered_arrays = sorted(
+            self._array_types.items(),
+            key=lambda item: (item[1]._removal_priority, item[0]),  # noqa: SLF001
+        )
+        for field, _ in ordered_arrays:
+            array = getattr(self, field)
+            columns = array.get_id_columns() & set(array.columns)
+            if not columns:
+                continue
+
+            filters = {column: list(ids_to_remove) for column in columns}
+            mask = array.filter_mask(mode_="OR", **filters)
+            if not mask.any():
+                continue
+
+            removed_ids = set(array.id[mask].tolist()) if "id" in array.columns else set()
+            setattr(self, field, array[~mask])
+            ids_to_remove.update(removed_ids - ids_to_remove - {EMPTY_ID})
