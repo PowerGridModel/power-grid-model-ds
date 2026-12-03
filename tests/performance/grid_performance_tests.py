@@ -56,7 +56,20 @@ def perf_test_get_downstream_nodes_performance():
     do_performance_test(code_to_test, [10, 1000, 5000], 100, setup_code)
 
 
+def perf_test_deepcopy_grid():
+    setup_code = {
+        "rustworkx": "from copy import deepcopy;"
+        "from power_grid_model_ds import Grid;"
+        "from power_grid_model_ds.generators import RadialGridGenerator;"
+        "from power_grid_model_ds.graph_models import RustworkxGraphModel;"
+        "grid=RadialGridGenerator(nr_nodes={size}, grid_class=Grid, graph_model=RustworkxGraphModel).run();"
+    }
+
+    do_performance_test("deepcopy(grid)", [100, 1000, 5000], 10, setup_code)
+
+
 if __name__ == "__main__":
     perf_test_get_downstream_nodes_performance()
     perf_test_add_nodes()
     perf_test_add_lines()
+    perf_test_deepcopy_grid()

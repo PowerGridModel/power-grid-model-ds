@@ -120,6 +120,27 @@ class TestGridEquality:
         assert grid1 != grid2
 
 
+def test_deepcopy_keeps_graphs_and_arrays_independent(basic_grid: Grid):
+    copied_grid = deepcopy(basic_grid)
+
+    # Graph should be a different object, but equal otherwise
+    assert copied_grid.graphs is not basic_grid.graphs
+    assert copied_grid.graphs == basic_grid.graphs
+
+    # When I add a node and a branch
+    added_node_id = 999
+    copied_grid.graphs.active_graph.add_node(added_node_id)
+    copied_grid.graphs.active_graph.add_branch(101, added_node_id)
+
+    # Then these changes should not be in the original graph
+    assert added_node_id not in basic_grid.graphs.active_graph.external_ids
+    assert not basic_grid.graphs.active_graph.has_branch(101, added_node_id)
+
+    # But should be present in the copied graph
+    assert added_node_id in copied_grid.graphs.active_graph.external_ids
+    assert copied_grid.graphs.active_graph.has_branch(101, added_node_id)
+
+
 def test_grid_repr_includes_graph_and_array_info(basic_grid: Grid):
     repr_str = repr(basic_grid)
 
