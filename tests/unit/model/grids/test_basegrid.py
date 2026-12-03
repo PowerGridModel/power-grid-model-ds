@@ -19,6 +19,11 @@ class ExtendedMinimalGrid(MinimalGrid):
     source: SourceArray
 
 
+class AmbiguousGrid(BaseGrid):
+    first_node: NodeArray
+    second_node: NodeArray
+
+
 def test_base_grid_only_initializes_declared_arrays():
     grid = MinimalGrid.empty()
 
@@ -53,3 +58,40 @@ def test_base_grid_rejects_unknown_arrays():
 def test_base_grid_rejects_a_different_array_type():
     with pytest.raises(TypeError, match="Expected node to be NodeArray, got LineArray"):
         MinimalGrid(node=LineArray())
+
+
+class TestGridAdd:
+    def test_infers_array_field_from_positional_array(self):
+        grid = MinimalGrid.empty()
+        nodes = NodeArray.empty(2)
+
+        grid.add(nodes)
+
+        assert len(grid.node) == 2
+
+    def test_accepts_explicit_field_name(self):
+        grid = MinimalGrid.empty()
+        lines = LineArray.empty(1)
+
+        grid.add(line=lines)
+
+        assert len(grid.line) == 1
+
+    def test_rejects_unknown_field_name(self):
+        with pytest.raises(TypeError, match="Unknown array field 'source'"):
+            MinimalGrid.empty().add(source=SourceArray())
+
+    def test_rejects_ambiguous_positional_array(self):
+        with pytest.raises(TypeError, match="matches multiple fields: first_node, second_node"):
+            AmbiguousGrid.empty().add(NodeArray.empty(1))
+
+    def test_rejects_mixed_and_multiple_inputs(self):
+        grid = MinimalGrid.empty()
+        nodes = NodeArray.empty(1)
+
+        with pytest.raises(TypeError, match="Pass an array positionally or name its field, not both"):
+            grid.add(nodes, node=nodes)
+        with pytest.raises(TypeError, match="Pass exactly one array"):
+            grid.add(node=nodes, line=LineArray.empty(1))
+        with pytest.raises(TypeError, match="Pass exactly one array"):
+            grid.add(nodes, LineArray.empty(1))
