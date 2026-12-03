@@ -33,14 +33,10 @@ class RustworkxGraphModel(BaseGraphModel):
 
         copied = type(self)(active_only=self.active_only)
         # PyGraph.copy() is shallow; our node data are ints and edge data are None.
-        vars(copied).update(
-            {
-                "_graph": self._graph.copy(),
-                "_internal_to_external": self._internal_to_external.copy(),
-                "_external_to_internal": self._external_to_internal.copy(),
-                "_three_winding_nodes": self._three_winding_nodes.copy(),
-            }
-        )
+        copied._graph = self._graph.copy()  # noqa: SLF001
+        copied._internal_to_external = self._internal_to_external.copy()  # noqa: SLF001
+        copied._external_to_internal = self._external_to_internal.copy()  # noqa: SLF001
+        copied._three_winding_nodes = self._three_winding_nodes.copy()  # noqa: SLF001
         memo[id(self)] = copied
         return copied
 
