@@ -143,12 +143,16 @@ def test_deepcopy_keeps_graphs_and_arrays_independent(basic_grid: Grid):
 
 def test_deepcopy_copies_dynamic_attributes(basic_grid: Grid):
     graph = basic_grid.graphs.active_graph
+
+    # When the graph object has additional attributes filled
     graph._three_winding_nodes.add((1, 2, 3))
     extra_state = {"items": [1], "owner": graph}
     graph.extra_state = extra_state
 
+    # And is deepcopied
     copied_graph = deepcopy(graph)
 
+    # Then we see that all attributes are different object to the original
     assert copied_graph._graph is not graph._graph
     assert copied_graph._internal_to_external is not graph._internal_to_external
     assert copied_graph._external_to_internal is not graph._external_to_internal
@@ -158,6 +162,7 @@ def test_deepcopy_copies_dynamic_attributes(basic_grid: Grid):
     assert copied_graph.extra_state["items"] is not extra_state["items"]
     assert copied_graph.extra_state["owner"] is copied_graph
 
+    # And changing them, doesnt effect the original objects
     copied_graph.extra_state["items"].append(2)
     copied_graph._three_winding_nodes.add((3, 4, 5))
     assert extra_state["items"] == [1]

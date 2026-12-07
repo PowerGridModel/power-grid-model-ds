@@ -27,26 +27,6 @@ class RustworkxGraphModel(BaseGraphModel):
         self._internal_to_external: dict[int, int] = {}
         self._external_to_internal: dict[int, int] = {}
 
-    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
-        """Deep-copy the wrapper while using rustworkx's native graph copy."""
-        if id(self) in memo:
-            return memo[id(self)]
-
-        copied = type(self).__new__(type(self))
-        memo[id(self)] = copied
-
-        for name, value in vars(self).items():
-            if name in {"_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"}:
-                # Shallow copies are safe because these values contain only immutable integers/tuples.
-                copied_value = memo.get(id(value))
-                if copied_value is None:
-                    copied_value = value.copy()
-                    memo[id(value)] = copied_value
-            else:
-                copied_value = deepcopy(value, memo)
-            setattr(copied, name, copied_value)
-        return copied
-
     @property
     def nr_nodes(self) -> int:
         return self._graph.num_nodes()
@@ -168,6 +148,27 @@ class RustworkxGraphModel(BaseGraphModel):
 
     def _all_branches(self) -> Generator[tuple[int, int], None, None]:
         return ((source, target) for source, target in self._graph.edge_list())
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Deep-copy the wrapper while using rustworkx's native graph copy."""
+        if id(self) in memo:
+            return memo[id(self)]
+
+        copied = type(self).__new__(type(self))
+        memo[id(self)] = copied
+
+        for name, value in vars(self).items():
+            if name in {"_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"}:
+                # Generic deepcopy of Rustworkx graphs is very slow. Its built-in payloads are only node IDs and
+                # None, and the other containers hold immutable integers/tuples, so shallow copies are safe.
+                copied_value = memo.get(id(value))
+                if copied_value is None:
+                    copied_value = value.copy()
+                    memo[id(value)] = copied_value
+            else:
+                copied_value = deepcopy(value, memo)
+            setattr(copied, name, copied_value)
+        return copied
 
 
 class _DfsNodeVisitor(DFSVisitor):
