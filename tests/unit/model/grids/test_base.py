@@ -141,6 +141,29 @@ def test_deepcopy_keeps_graphs_and_arrays_independent(basic_grid: Grid):
     assert copied_grid.graphs.active_graph.has_branch(101, added_node_id)
 
 
+def test_deepcopy_copies_dynamic_attributes(basic_grid: Grid):
+    graph = basic_grid.graphs.active_graph
+    graph._three_winding_nodes.add((1, 2, 3))
+    extra_state = {"items": [1], "owner": graph}
+    graph.extra_state = extra_state
+
+    copied_graph = deepcopy(graph)
+
+    assert copied_graph._graph is not graph._graph
+    assert copied_graph._internal_to_external is not graph._internal_to_external
+    assert copied_graph._external_to_internal is not graph._external_to_internal
+    assert copied_graph._three_winding_nodes == graph._three_winding_nodes
+    assert copied_graph._three_winding_nodes is not graph._three_winding_nodes
+    assert copied_graph.extra_state is not extra_state
+    assert copied_graph.extra_state["items"] is not extra_state["items"]
+    assert copied_graph.extra_state["owner"] is copied_graph
+
+    copied_graph.extra_state["items"].append(2)
+    copied_graph._three_winding_nodes.add((3, 4, 5))
+    assert extra_state["items"] == [1]
+    assert (3, 4, 5) not in graph._three_winding_nodes
+
+
 def test_grid_repr_includes_graph_and_array_info(basic_grid: Grid):
     repr_str = repr(basic_grid)
 

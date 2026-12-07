@@ -4,6 +4,7 @@
 
 import logging
 from collections.abc import Generator
+from copy import deepcopy
 from typing import Any, Self
 
 import rustworkx as rx
@@ -31,13 +32,19 @@ class RustworkxGraphModel(BaseGraphModel):
         if id(self) in memo:
             return memo[id(self)]
 
-        copied = type(self)(active_only=self.active_only)
-        # PyGraph.copy() is shallow; our node data are ints and edge data are None.
-        copied._graph = self._graph.copy()  # noqa: SLF001
-        copied._internal_to_external = self._internal_to_external.copy()  # noqa: SLF001
-        copied._external_to_internal = self._external_to_internal.copy()  # noqa: SLF001
-        copied._three_winding_nodes = self._three_winding_nodes.copy()  # noqa: SLF001
+        copied = type(self).__new__(type(self))
         memo[id(self)] = copied
+
+        for name, value in vars(self).items():
+            if name in {"_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"}:
+                # Shallow copies are safe because these values contain only immutable integers/tuples.
+                copied_value = memo.get(id(value))
+                if copied_value is None:
+                    copied_value = value.copy()
+                    memo[id(value)] = copied_value
+            else:
+                copied_value = deepcopy(value, memo)
+            setattr(copied, name, copied_value)
         return copied
 
     @property
