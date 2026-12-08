@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-import logging
 from collections.abc import Generator
 from copy import deepcopy
 from typing import Any, Self
@@ -14,8 +13,6 @@ from rustworkx.visit import BFSVisitor, DFSVisitor, PruneSearch, StopSearch
 from power_grid_model_ds._core.model.graphs.errors import MissingBranchError, MissingNodeError, NoPathBetweenNodes
 from power_grid_model_ds._core.model.graphs.models._rustworkx_search import find_fundamental_cycles_rustworkx
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
-
-_logger = logging.getLogger(__name__)
 
 
 class RustworkxGraphModel(BaseGraphModel):
@@ -150,25 +147,30 @@ class RustworkxGraphModel(BaseGraphModel):
         return ((source, target) for source, target in self._graph.edge_list())
 
     def __deepcopy__(self, memo: dict[int, Any]) -> Self:
-        """Deep-copy the wrapper while using rustworkx's native graph copy."""
+        """Implement custom deepcopy for performance improvements
+
+        The rustworkx PyGraph deepcopy is very slow, since it also deepcopies all internal references.
+        Since we only use integer or None references, this is not needed in our usecase.
+
+        The shallow copy is good enough for us: https://www.rustworkx.org/stable/0.12/apiref/rustworkx.PyGraph.copy.html
+        """
+        # If the object has already been copied, return the memoized copy.
+        # See deepcopy's memo contract: https://docs.python.org/3/library/copy.html#object.__deepcopy__.
         if id(self) in memo:
             return memo[id(self)]
 
-        copied = type(self).__new__(type(self))
-        memo[id(self)] = copied
+        # Memoize before copying attributes so references back to this object resolve to the copy.
+        copied_instance = type(self).__new__(type(self))
+        memo[id(self)] = copied_instance
 
-        for name, value in vars(self).items():
-            if name in {"_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"}:
-                # Generic deepcopy of Rustworkx graphs is very slow. Its built-in payloads are only node IDs and
-                # None, and the other containers hold immutable integers/tuples, so shallow copies are safe.
-                copied_value = memo.get(id(value))
-                if copied_value is None:
-                    copied_value = value.copy()
-                    memo[id(value)] = copied_value
-            else:
-                copied_value = deepcopy(value, memo)
-            setattr(copied, name, copied_value)
-        return copied
+        # Memoize the values for which a shallow copy is sufficient.
+        for value in (self._graph, self._internal_to_external, self._external_to_internal, self._three_winding_nodes):
+            if id(value) not in memo:
+                memo[id(value)] = value.copy()
+
+        # Perform the "default" deepcopy with the updated memo
+        copied_instance.__dict__.update(deepcopy(self.__dict__, memo))
+        return copied_instance
 
 
 class _DfsNodeVisitor(DFSVisitor):

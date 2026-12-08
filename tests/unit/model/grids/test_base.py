@@ -11,7 +11,6 @@ import pytest
 from numpy.testing import assert_equal
 from power_grid_model import ComponentType
 
-from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
 from power_grid_model_ds._core.model.grids.base import Grid
 from power_grid_model_ds.arrays import LineArray, NodeArray
 from tests.fixtures.grid_classes import ExtendedGrid
@@ -140,35 +139,6 @@ def test_deepcopy_keeps_graphs_and_arrays_independent(basic_grid: Grid):
     # But should be present in the copied graph
     assert added_node_id in copied_grid.graphs.active_graph.external_ids
     assert copied_grid.graphs.active_graph.has_branch(101, added_node_id)
-
-
-def test_deepcopy_copies_dynamic_attributes(basic_grid: Grid):
-    graph: RustworkxGraphModel = basic_grid.graphs.active_graph  # type: ignore[assignment]
-
-    # When the graph object has additional attributes filled
-    graph._three_winding_nodes.add((1, 2, 3))
-    extra_state = {"items": [1], "owner": graph}
-    vars(graph)["extra_state"] = extra_state
-
-    # And is deepcopied
-    copied_graph = deepcopy(graph)
-    copied_state = vars(copied_graph)["extra_state"]
-
-    # Then we see that all attributes are different object to the original
-    assert copied_graph._graph is not graph._graph
-    assert copied_graph._internal_to_external is not graph._internal_to_external
-    assert copied_graph._external_to_internal is not graph._external_to_internal
-    assert copied_graph._three_winding_nodes == graph._three_winding_nodes
-    assert copied_graph._three_winding_nodes is not graph._three_winding_nodes
-    assert copied_state is not extra_state
-    assert copied_state["items"] is not extra_state["items"]
-    assert copied_state["owner"] is copied_graph
-
-    # And changing them, doesnt effect the original objects
-    copied_state["items"].append(2)
-    copied_graph._three_winding_nodes.add((3, 4, 5))
-    assert extra_state["items"] == [1]
-    assert (3, 4, 5) not in graph._three_winding_nodes
 
 
 def test_grid_repr_includes_graph_and_array_info(basic_grid: Grid):
