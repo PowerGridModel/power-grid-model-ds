@@ -117,6 +117,15 @@ class TestSetItem:
             fancy_test_array.filter = 123
 
 
+class TestFreeze:
+    def test_freeze_data(self, fancy_test_array: FancyTestArray):
+        fancy_test_array.freeze()
+
+        assert not fancy_test_array.data.flags.writeable
+        with pytest.raises(ValueError, match="read-only"):
+            fancy_test_array.data["test_int"][0] = 123
+
+
 class TestEquality:
     def test_array_equal(self, fancy_test_array: FancyTestArray):
         assert fp.array_equal(fancy_test_array, fancy_test_array.copy())
