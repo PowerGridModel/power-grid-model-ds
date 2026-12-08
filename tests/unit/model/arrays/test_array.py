@@ -125,6 +125,11 @@ class TestFreeze:
         with pytest.raises(ValueError, match="read-only"):
             fancy_test_array.data["test_int"][0] = 123
 
+    def test_freeze_id(self, fancy_test_array: FancyTestArray):
+        fancy_test_array.freeze()
+        with pytest.raises(ValueError, match="read-only"):
+            fancy_test_array.id[0] = 123
+
 
 class TestEquality:
     def test_array_equal(self, fancy_test_array: FancyTestArray):
