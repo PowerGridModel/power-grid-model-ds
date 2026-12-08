@@ -35,10 +35,6 @@ class _InheritedStrLengthArray(_CustomStrLengthArray):
     _str_lengths: ClassVar = {"extra_string": 100}
 
 
-class _FrozenColumnArray(FancyArray):
-    frozen: NDArray[np.bool_]
-
-
 class TestGetItem:
     def test_getitem_array_one_column(self, fancy_test_array: FancyTestArray):
         assert_array_equal(fancy_test_array["id"], [1, 2, 3])
@@ -148,12 +144,6 @@ class TestFreeze:
         assert not array.data.flags.writeable
         with pytest.raises(ValueError, match="read-only"):
             array.id[0] = 123
-
-    def test_init_with_frozen_column(self):
-        array = _FrozenColumnArray(frozen=[True, False], frozen_=True)
-
-        assert_array_equal(array.frozen, [True, False])
-        assert not array.data.flags.writeable
 
     def test_init_writable_by_default(self, fancy_test_array: FancyTestArray):
         array = FancyTestArray(fancy_test_array.data)

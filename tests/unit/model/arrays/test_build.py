@@ -26,6 +26,11 @@ class InvalidArray(FancyArray):
     size: NDArray[np.int64]
 
 
+class InvalidFrozenOptionArray(FancyArray):
+    id: NDArray[np.int64]
+    frozen_: NDArray[np.bool_]
+
+
 class ExtendedFancyTestArray(FancyTestArray):
     _defaults: ClassVar = {"test_float2": np.nan, "test_float3": 42.0}
 
@@ -157,9 +162,10 @@ def test_build_from_numpy_2d_shape_4_2():
     assert array.size == 2
 
 
-def test_array_invalid_columns_before_initialization():
+@pytest.mark.parametrize("array_type", [InvalidArray, InvalidFrozenOptionArray])
+def test_array_invalid_columns_before_initialization(array_type: type[FancyArray]):
     with pytest.raises(ArrayDefinitionError):
-        InvalidArray(id=[1, 2, 3, 4, 5])
+        array_type(id=[1, 2, 3, 4, 5])
 
 
 def test_some_zeros():
