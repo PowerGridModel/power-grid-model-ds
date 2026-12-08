@@ -111,6 +111,7 @@ class FancyArray(ABC):  # noqa: B024
             self._data = build_array(*args, dtype=self.get_dtype(), defaults=self.get_defaults(), **kwargs)
         else:
             self._data = data
+            
         if frozen_:
             self.freeze()
 
