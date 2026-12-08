@@ -105,11 +105,13 @@ class FancyArray(ABC):  # noqa: B024
     _str_lengths: ClassVar[dict[str, int]] = {}
     _id_columns: ClassVar[set[str]] = set()
 
-    def __init__(self, *args, data: NDArray | None = None, **kwargs):
+    def __init__(self, *args, data: NDArray | None = None, frozen_: bool = False, **kwargs):
         if data is None:
             self._data = build_array(*args, dtype=self.get_dtype(), defaults=self.get_defaults(), **kwargs)
         else:
             self._data = data
+        if frozen_:
+            self.freeze()
 
     @property
     def data(self) -> NDArray:
@@ -118,6 +120,10 @@ class FancyArray(ABC):  # noqa: B024
     def freeze(self) -> None:
         """Mark the underlying data array as read-only."""
         self._data.setflags(write=False)
+
+    def unfreeze(self) -> None:
+        """Mark the underlying data array as writable."""
+        self._data.setflags(write=True)
 
     @classmethod
     @lru_cache
