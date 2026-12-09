@@ -4,6 +4,9 @@
 
 """Tracks a set of ids and its maximum value."""
 
+from copy import deepcopy
+from typing import Any, Self
+
 
 class IdTracker:
     """Wrapper around a set of ids that keeps track of the maximum id."""
@@ -37,3 +40,18 @@ class IdTracker:
         if not isinstance(other, self.__class__):
             return False
         return self._ids == other._ids and self._max_id == other._max_id
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Copy the tracker using a shallow set copy for immutable integer IDs."""
+        if id(self) in memo:
+            return memo[id(self)]
+
+        copied: Self = type(self).__new__(type(self))
+        memo[id(self)] = copied
+
+        ids_id = id(self._ids)
+        if ids_id not in memo:
+            memo[ids_id] = self._ids.copy()
+
+        copied.__dict__.update(deepcopy(self.__dict__, memo))
+        return copied
