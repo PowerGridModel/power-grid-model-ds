@@ -118,6 +118,15 @@ class TestSetItem:
 
 
 class TestFreeze:
+    def test_is_frozen(self, fancy_test_array: FancyTestArray):
+        assert not fancy_test_array.is_frozen
+
+        fancy_test_array.freeze()
+        assert fancy_test_array.is_frozen
+
+        fancy_test_array.unfreeze()
+        assert not fancy_test_array.is_frozen
+
     def test_freeze_data(self, fancy_test_array: FancyTestArray):
         fancy_test_array.freeze()
 
