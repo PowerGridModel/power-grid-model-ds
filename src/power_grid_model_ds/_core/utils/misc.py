@@ -104,7 +104,7 @@ def shallow_deepcopy(obj: Any, memo: dict[int, Any], shallow_copy_attrs: list[st
     if id(obj) in memo:
         return memo[id(obj)]
 
-    copied_instance = type(obj).__new__(type(obj))
+    copied_instance = object.__new__(type(obj))
     memo[id(obj)] = copied_instance
 
     for attr_name in shallow_copy_attrs:
