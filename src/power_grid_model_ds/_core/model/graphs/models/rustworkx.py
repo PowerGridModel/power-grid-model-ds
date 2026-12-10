@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: MPL-2.0
 
 from collections.abc import Generator
-from copy import deepcopy
 from typing import Any, Self
 
 import rustworkx as rx
@@ -13,6 +12,7 @@ from rustworkx.visit import BFSVisitor, DFSVisitor, PruneSearch, StopSearch
 from power_grid_model_ds._core.model.graphs.errors import MissingBranchError, MissingNodeError, NoPathBetweenNodes
 from power_grid_model_ds._core.model.graphs.models._rustworkx_search import find_fundamental_cycles_rustworkx
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
+from power_grid_model_ds._core.utils.misc import shallow_deepcopy
 
 
 class RustworkxGraphModel(BaseGraphModel):
@@ -154,23 +154,11 @@ class RustworkxGraphModel(BaseGraphModel):
 
         The shallow copy is good enough for us: https://www.rustworkx.org/stable/0.12/apiref/rustworkx.PyGraph.copy.html
         """
-        # If the object has already been copied, return the memoized copy.
-        # See deepcopy's memo contract: https://docs.python.org/3/library/copy.html#object.__deepcopy__.
-        if id(self) in memo:
-            return memo[id(self)]
-
-        # Memoize before copying attributes so references back to this object resolve to the copy.
-        copied_instance = type(self).__new__(type(self))
-        memo[id(self)] = copied_instance
-
-        # Memoize the values for which a shallow copy is sufficient.
-        for value in (self._graph, self._internal_to_external, self._external_to_internal, self._three_winding_nodes):
-            if id(value) not in memo:
-                memo[id(value)] = value.copy()
-
-        # Perform the "default" deepcopy with the updated memo
-        copied_instance.__dict__.update(deepcopy(self.__dict__, memo))
-        return copied_instance
+        return shallow_deepcopy(
+            obj=self,
+            memo=memo,
+            shallow_copy_attrs=["_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"],
+        )
 
 
 class _DfsNodeVisitor(DFSVisitor):
