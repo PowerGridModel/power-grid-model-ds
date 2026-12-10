@@ -27,7 +27,7 @@ from power_grid_model_ds._core.utils.misc import (
 
 # pylint: disable=missing-function-docstring, too-many-public-methods
 
-_RESERVED_COLUMN_NAMES: set = set(dir(np.array([]))).union({"data", "frozen_"})
+_RESERVED_COLUMN_NAMES: set = set(dir(np.array([]))).union({"data"})
 _DEFAULT_STR_LENGTH: int = 50
 _MAX_DATA_SIZE: int = 3
 
@@ -105,15 +105,11 @@ class FancyArray(ABC):  # noqa: B024
     _str_lengths: ClassVar[dict[str, int]] = {}
     _id_columns: ClassVar[set[str]] = set()
 
-    def __init__(self, *args, data: NDArray | None = None, frozen_: bool = False, **kwargs):
-        """Initialize the array, optionally marking its data as read-only with ``frozen_``."""
+    def __init__(self, *args, data: NDArray | None = None, **kwargs):
         if data is None:
             self._data = build_array(*args, dtype=self.get_dtype(), defaults=self.get_defaults(), **kwargs)
         else:
             self._data = data
-
-        if frozen_:
-            self.freeze()
 
     @property
     def data(self) -> NDArray:

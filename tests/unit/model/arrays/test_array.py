@@ -138,13 +138,6 @@ class TestFreeze:
         with pytest.raises(ValueError, match="read-only"):
             fancy_test_array.id[0] = 123
 
-    def test_init_frozen(self, fancy_test_array: FancyTestArray):
-        array = FancyTestArray(fancy_test_array.data, frozen_=True)
-
-        assert not array.data.flags.writeable
-        with pytest.raises(ValueError, match="read-only"):
-            array.id[0] = 123
-
     def test_init_writable_by_default(self, fancy_test_array: FancyTestArray):
         array = FancyTestArray(fancy_test_array.data)
 
