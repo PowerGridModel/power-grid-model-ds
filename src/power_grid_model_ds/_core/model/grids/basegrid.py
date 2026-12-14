@@ -6,7 +6,6 @@
 
 from typing import ClassVar, Self, dataclass_transform, get_type_hints
 
-from power_grid_model_ds import Grid
 from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import EMPTY_ID
