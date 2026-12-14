@@ -8,8 +8,8 @@ import pytest
 
 from power_grid_model_ds import OldGrid
 from power_grid_model_ds.arrays import SourceArray
-from tests.fixtures.arrays import DefaultedCustomNodeArray
-from tests.fixtures.grid_classes import ExtendedGrid, UserDefinedArray
+from tests.fixtures.arrays import ExtendedNodeArrayWithDefaults
+from tests.fixtures.grid_classes import ExtendedGrid, ReferenceIdArray
 
 
 @pytest.fixture
@@ -92,9 +92,9 @@ class TestMergeGrids:
     def test_merge_recalculate_extended_grid(self):
         grid1 = ExtendedGrid.empty()
 
-        grid1.append(DefaultedCustomNodeArray.empty(3))  # added to create offset
+        grid1.append(ExtendedNodeArrayWithDefaults.empty(3))  # added to create offset
 
-        grid1.append(UserDefinedArray.empty(3))
+        grid1.append(ReferenceIdArray.empty(3))
         grid1.user_defined.branch_id = 10
         grid1.user_defined.node_id = 20
         grid2 = deepcopy(grid1)

@@ -8,30 +8,39 @@ from typing import ClassVar
 import numpy as np
 from numpy._typing import NDArray
 
-from power_grid_model_ds import FancyArray
+from power_grid_model_ds import FancyArray, GraphContainer
 from power_grid_model_ds._core.model.grids.base import OldGrid
-from tests.fixtures.arrays import CustomLineArray, CustomNodeArray, DefaultedCustomLineArray, DefaultedCustomNodeArray
+from power_grid_model_ds.arrays import NodeArray, TransformerArray, LineArray, LinkArray, SymLoadArray, SourceArray
+from power_grid_model_ds.grid import Grid
+from tests.fixtures.arrays import AlteredLineArray, ExtendedNodeArray, AlteredLineArrayWithDefaults, ExtendedNodeArrayWithDefaults, \
+    ReferenceIdArray
 
 
-class UserDefinedArray(FancyArray):
-    """A user defined array that does not inherit from any existing grid array with id references."""
+class BasicGrid(Grid):
+    graphs: GraphContainer
+    """The graph representations of the grid."""
 
-    branch_id: NDArray[np.int32]
-    node_id: NDArray[np.int32]
+    # nodes
+    node: NodeArray
 
-    _id_columns: ClassVar[set[str]] = {"branch_id", "node_id"}
-    _defaults: ClassVar[dict[str, int]] = {"branch_id": 42, "node_id": 43}
+    # branches
+    transformer: TransformerArray
+    line: LineArray
+    link: LinkArray
+
+    source: SourceArray
+    sym_load: SymLoadArray
 
 
-class ExtendedGrid(OldGrid):
+class ExtendedGrid(BasicGrid):
     """ExtendedGrid class for testing purposes."""
 
-    node: DefaultedCustomNodeArray
-    line: DefaultedCustomLineArray
-    user_defined: UserDefinedArray
+    node: ExtendedNodeArrayWithDefaults
+    line: AlteredLineArrayWithDefaults
+    user_defined: ReferenceIdArray
     extra_value: int = 123
 
 
-class ExtendedGridNoDefaults(OldGrid):
-    node: CustomNodeArray
-    line: CustomLineArray
+class ExtendedGridNoDefaults(BasicGrid):
+    node: ExtendedNodeArray
+    line: AlteredLineArray

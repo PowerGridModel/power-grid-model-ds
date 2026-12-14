@@ -12,7 +12,7 @@ from power_grid_model_ds._core.model.containers.base import FancyArrayContainer
 from power_grid_model_ds._core.model.containers.helpers import container_equal
 from power_grid_model_ds.arrays import LineArray, NodeArray
 from tests.fixtures.grid_classes import ExtendedGrid
-from tests.fixtures.grids import build_basic_grid
+from tests.fixtures.grid_builders import build_basic_grid
 
 
 class TestContainerEqual:

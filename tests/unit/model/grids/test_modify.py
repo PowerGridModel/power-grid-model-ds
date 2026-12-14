@@ -24,7 +24,7 @@ from power_grid_model_ds.arrays import (
     TransformerArray,
     TransformerTapRegulatorArray,
 )
-from tests.fixtures.arrays import DefaultedCustomLineArray, DefaultedCustomNodeArray
+from tests.fixtures.arrays import AlteredLineArrayWithDefaults, ExtendedNodeArrayWithDefaults
 from tests.fixtures.grid_classes import ExtendedGrid
 
 
@@ -631,10 +631,10 @@ def test_grid_make_inactive_to_side(basic_grid: OldGrid):
 def test_add_active_branch_to_extended_grid():
     """Test adding a branch to the custom grid"""
     grid = ExtendedGrid.empty()
-    nodes = DefaultedCustomNodeArray.zeros(2)
+    nodes = ExtendedNodeArrayWithDefaults.zeros(2)
     grid.append(nodes)
 
-    line = DefaultedCustomLineArray.zeros(1)
+    line = AlteredLineArrayWithDefaults.zeros(1)
     line.from_node = nodes[0].id
     line.to_node = nodes[1].id
     line.from_status = 1

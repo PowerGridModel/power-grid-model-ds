@@ -12,7 +12,7 @@ from power_grid_model_ds._core.model.graphs.models import RustworkxGraphModel
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from tests.fixtures.arrays import FancyTestArray
-from tests.fixtures.grids import build_basic_grid, build_basic_grid_with_three_winding, build_topologically_full_grid
+from tests.fixtures.grid_builders import build_basic_grid, build_basic_grid_with_three_winding, build_topologically_full_grid
 
 # pylint: disable=missing-function-docstring
 
