@@ -13,7 +13,6 @@ from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.containers._id_tracker import IdTracker
 from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs
-from power_grid_model_ds._core.model.grids._attributes import get_array_attributes
 
 if TYPE_CHECKING:
     from power_grid_model_ds.grid import Grid
@@ -39,8 +38,7 @@ def attach_ids(grid: "Grid", array: FancyArray) -> FancyArray:
 def rebuild_ids(grid: "Grid") -> None:
     """Rebuild the grid's ID tracker from its declared arrays."""
     ids: set[int] = set()
-    for field in get_array_attributes(type(grid)):
-        array = getattr(grid, field)
+    for array in grid.all_arrays():
         if "id" not in array.columns:
             continue
 

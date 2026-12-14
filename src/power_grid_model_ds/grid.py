@@ -5,6 +5,7 @@
 """Annotation-based base grid class."""
 
 from typing import ClassVar, get_origin, get_type_hints
+from collections.abc import Iterator
 
 import numpy as np
 
@@ -91,6 +92,10 @@ class Grid:
         other_attributes = {name: value for name, value in vars(other).items() if not name.startswith("_")}
         return self_attributes == other_attributes
 
+    def all_arrays(self) -> Iterator[FancyArray]:
+        """Yield each array declared by this grid class."""
+        for field in self._array_types:
+            yield getattr(self, field)
 
     def add(self, *args: FancyArray, check_max_id: bool = True, **named_arrays: FancyArray) -> None:
         """Add records to a declared array, inferring its field or naming it explicitly.
