@@ -16,7 +16,7 @@ class NodeGenerator(BaseGenerator):
     def run(self, amount: int, voltage_level: int = 10_500):
         """Generate nodes in a grid with two possible load scenarios"""
         node_array = self.grid.node.__class__.zeros(amount)
-        node_array.id = 1 + self.grid.max_id + np.arange(amount)
+        node_array.id = 1 + self.grid.ids.max() + np.arange(amount)
         node_array.u_rated = voltage_level
 
         load_low_array = self.grid.sym_load.__class__.zeros(amount)

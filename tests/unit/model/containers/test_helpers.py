@@ -65,8 +65,8 @@ def minimal_node_line_container() -> _NodeLineContainer:
 
 class TestReindexIds:
     def test_reindex_ids(self, minimal_node_line_container: _NodeLineContainer):
-        assert minimal_node_line_container.ids == {1, 2, 100, 200, 300, 9999}
-        assert minimal_node_line_container.max_id == 9999
+        assert minimal_node_line_container.ids.as_set == {1, 2, 100, 200, 300, 9999}
+        assert minimal_node_line_container.ids.max() == 9999
 
         assert minimal_node_line_container.node.id.tolist() == [1, 2, 9999]
         assert minimal_node_line_container.node.feeder_branch_id.tolist() == [EMPTY_ID] * 3
@@ -87,8 +87,8 @@ class TestReindexIds:
         assert mapping == expected_mapping
 
         # Check that the ids have been recalculated correctly
-        assert minimal_node_line_container.ids == {1, 2, 3, 4, 5, 6}
-        assert minimal_node_line_container.max_id == 6
+        assert minimal_node_line_container.ids.as_set == {1, 2, 3, 4, 5, 6}
+        assert minimal_node_line_container.ids.max() == 6
 
         # Check that the nodes have been updated to reflect the new ids
         assert minimal_node_line_container.node.id.tolist() == [1, 2, 6]

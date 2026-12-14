@@ -24,7 +24,7 @@ class TransformerGenerator(BaseGenerator):
         to_mask = self.grid.node.u_rated == _V_3_KV
         to_nodes = self.rng.choice(self.grid.node.id[to_mask], amount, replace=False)
         transformer_array = self.grid.transformer.__class__.zeros(amount)
-        transformer_array.id = 1 + self.grid.max_id + np.arange(amount)
+        transformer_array.id = 1 + self.grid.ids.max() + np.arange(amount)
         transformer_array.from_node = from_nodes
         transformer_array.to_node = to_nodes
         transformer_array.from_status = [1] * amount

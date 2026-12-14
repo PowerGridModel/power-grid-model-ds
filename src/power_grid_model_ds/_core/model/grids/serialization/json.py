@@ -105,10 +105,11 @@ def deserialize_from_dict[G: OldGrid](data: dict, target_grid_class: type[G]) ->
     """
     _validate_serialization_metadata(data)
 
-    grid = target_grid_class.empty()
+    grid = target_grid_class()
     _restore_grid_values(grid, data["data"])
-    grid.rebuild_ids()
-    grid.rebuild_graphs()
+    rebuild_ids(grid)
+    if isinstance(grid, HasGraphs) and grid.graphs is not None:
+        grid.graphs = GraphContainer.from_grid(grid)
     return grid
 
 

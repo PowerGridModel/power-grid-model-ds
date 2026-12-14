@@ -57,7 +57,7 @@ class LineGenerator(BaseGenerator):
         to_nodes = self.rng.choice(self.grid.node.id[not_source_mask], number_of_routes, replace=False)
         capacities = 100 + self.rng.exponential(200, number_of_routes)
         line_array = self.grid.line.__class__.zeros(number_of_routes)
-        line_array.id = 1 + self.grid.max_id + np.arange(number_of_routes)
+        line_array.id = 1 + self.grid.ids.max() + np.arange(number_of_routes)
         line_array.from_node = np.concatenate((self.grid.source.node, from_nodes))
         line_array.to_node = to_nodes
         line_array.from_status = [1] * number_of_routes
@@ -85,7 +85,7 @@ class LineGenerator(BaseGenerator):
         from_node = self.rng.choice(np.array(self.connected_nodes)[options_mask])
         capacity = 100 + self.rng.exponential(200, 1)
         new_line = self.grid.line.__class__.zeros(1)
-        new_line.id = 1 + max(self.line_array.id.max(), self.grid.max_id)
+        new_line.id = 1 + max(self.line_array.id.max(), self.grid.ids.max())
         new_line.from_node = from_node
         new_line.to_node = to_node
         new_line.from_status = [1]

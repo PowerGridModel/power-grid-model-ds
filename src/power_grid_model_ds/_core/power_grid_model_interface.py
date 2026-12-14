@@ -12,6 +12,7 @@ from power_grid_model.data_types import Dataset, SingleArray, SingleDataset
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.grids.base import OldGrid
+from power_grid_model_ds.manage_ids import check_ids as check_grid_ids
 
 
 class PGMCoreException(Exception):
@@ -77,9 +78,9 @@ class PowerGridModelInterface:
         """
         for pgm_name in ComponentType:
             if pgm_name in self._input_data and hasattr(self.grid, pgm_name):
-                self.grid.append(self._create_pgm_ds_array(pgm_name), check_max_id=False)
+                self.grid.add(self._create_pgm_ds_array(pgm_name), check_max_id=False)
         if check_ids:
-            self.grid.check_ids()
+            check_grid_ids(self.grid)
         return self.grid
 
     def calculate_power_flow(

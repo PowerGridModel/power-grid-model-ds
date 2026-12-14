@@ -48,7 +48,7 @@ def test_grid_delete_node(basic_grid: OldGrid):
 
     assert len(grid.node) == 5
     assert target_node.id not in grid.node.id
-    assert 101 not in grid.ids
+    assert 101 not in grid.ids.as_set
 
 
 @pytest.mark.parametrize(
@@ -316,9 +316,9 @@ def test_grid_delete_appliance_all(
     target_appliance = getattr(grid, appliance_name).get(appliance_id_to_delete)
     target_appliance_id = target_appliance.id.item()
 
-    assert target_appliance_id in grid.ids
+    assert target_appliance_id in grid.ids.as_set
     delete_appliance(grid, target_appliance)
-    assert target_appliance_id not in grid.ids
+    assert target_appliance_id not in grid.ids.as_set
 
     for deleted_id in deleted_ids:
         assert deleted_id not in grid.sym_power_sensor.id
@@ -379,7 +379,7 @@ def test_grid_delete_multiple_lines(basic_grid: OldGrid):
 
     grid.delete_branch(branch=lines)
     assert len(grid.line) == 2
-    assert not grid.ids.intersection({201, 202})
+    assert not grid.ids.as_set.intersection({201, 202})
 
     for line in lines:
         assert not grid.graphs.complete_graph.has_branch(line.from_node.item(), line.to_node.item())
@@ -489,12 +489,12 @@ def test_grid_delete_three_winding_transformer(grid_with_3wt: OldGrid):
     assert grid.graphs.active_graph.has_branch(101, 102)
     assert grid.graphs.active_graph.has_branch(101, 103)
     assert grid.graphs.active_graph.has_branch(102, 103)
-    assert three_winding_transformer_id in grid.ids
+    assert three_winding_transformer_id in grid.ids.as_set
 
     grid.delete_branch3(branch=grid.three_winding_transformer[0])
 
     assert len(grid.three_winding_transformer) == 0
-    assert three_winding_transformer_id not in grid.ids
+    assert three_winding_transformer_id not in grid.ids.as_set
 
     assert not grid.graphs.active_graph.has_branch(101, 102)
     assert not grid.graphs.active_graph.has_branch(101, 103)
@@ -508,11 +508,11 @@ def test_grid_delete_multiple_three_winding_transformers(grid_with_3wt: OldGrid)
     assert grid.three_winding_transformer.size == 2
     ids_3wt = [301, 802]
     assert grid.three_winding_transformer.id.tolist() == ids_3wt
-    assert set(ids_3wt).issubset(grid.ids)
+    assert set(ids_3wt).issubset(grid.ids.as_set)
 
     grid.delete_branch3(branch=grid.three_winding_transformer)
 
-    assert not set(ids_3wt).issubset(grid.ids)
+    assert not set(ids_3wt).issubset(grid.ids.as_set)
 
     assert len(grid.three_winding_transformer) == 0
 
@@ -654,7 +654,7 @@ class TestDeleteNodes:
         node = basic_grid.node.get(id=106)
         basic_grid.delete_node(node)
 
-        assert 106 not in basic_grid.ids
+        assert 106 not in basic_grid.ids.as_set
         assert 106 not in basic_grid.transformer["to_node"]
         assert 106 not in basic_grid.node.id
         assert len(original_grid.node) == len(basic_grid.node) + 1
@@ -668,7 +668,7 @@ class TestDeleteNodes:
         node = basic_grid.node.get(id=101)
         basic_grid.delete_node(node)
 
-        assert 101 not in basic_grid.ids
+        assert 101 not in basic_grid.ids.as_set
         assert 101 not in basic_grid.node.id
         assert 101 not in basic_grid.source.node
         assert len(original_grid.node) == len(basic_grid.node) + 1
@@ -682,19 +682,19 @@ class TestDeleteNodes:
         node = basic_grid.node.get(id=102)
         basic_grid.delete_node(node)
 
-        assert 102 not in basic_grid.ids
+        assert 102 not in basic_grid.ids.as_set
         assert 102 not in basic_grid.node.id
         assert 102 not in basic_grid.sym_load.node
         assert len(original_grid.node) == len(basic_grid.node) + 1
         assert len(original_grid.sym_load) == len(basic_grid.sym_load) + 1
 
     def test_delete_multiple_nodes(self, basic_grid: OldGrid):
-        assert {102, 106}.intersection(basic_grid.ids) == {102, 106}
+        assert {102, 106}.intersection(basic_grid.ids.as_set) == {102, 106}
 
         nodes = basic_grid.node.filter(id=[106, 102])
         basic_grid.delete_node(nodes)
 
-        assert not {102, 106}.intersection(basic_grid.ids)
+        assert not {102, 106}.intersection(basic_grid.ids.as_set)
         assert 106 not in basic_grid.transformer["to_node"]
         assert 106 not in basic_grid.node.id
         assert 102 not in basic_grid.sym_load.node

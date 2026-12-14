@@ -50,8 +50,8 @@ def test_from_extended_grid():
     assert grid.graphs.active_graph.nr_nodes == len(grid.node)
     assert grid.graphs.complete_graph.nr_nodes == len(grid.branches)
 
-    assert extended_grid.ids == grid.ids
-    assert extended_grid.max_id == grid.max_id
+    assert extended_grid.ids.as_set == grid.ids.as_set
+    assert extended_grid.ids.max() == grid.ids.max()
 
 
 def test_basic_grid_fixture(basic_grid: OldGrid):
@@ -136,7 +136,7 @@ class TestReindex:
 
         grid.reindex_ids()
 
-        assert grid.ids == {1, 2, 3, 4, 5}
+        assert grid.ids.as_set == {1, 2, 3, 4, 5}
         assert grid.node.id.tolist() == [1, 2, 5]
         assert grid.line.id.tolist() == [3, 4]
 

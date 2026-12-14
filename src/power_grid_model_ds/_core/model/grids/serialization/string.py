@@ -124,12 +124,12 @@ class _TextSource[G: OldGrid]:
             new_node = self.grid.node.empty(1)
             new_node.id = node_id
             new_node.node_type = NodeType.SUBSTATION_NODE
-            self.grid.append(new_node, check_max_id=False)
+            self.grid.add(new_node, check_max_id=False)
 
         for node_id in sorted(regular_nodes):
             new_node = self.grid.node.empty(1)
             new_node.id = node_id
-            self.grid.append(new_node, check_max_id=False)
+            self.grid.add(new_node, check_max_id=False)
 
     def add_branches(self, branches: list[tuple[str, str, list[str]]]):
         """Add branches to the grid"""
@@ -166,4 +166,4 @@ class _TextSource[G: OldGrid]:
             new_branch.to_status = 0
         else:
             new_branch.to_status = 1
-        self.grid.append(new_branch, check_max_id=False)
+        self.grid.add(new_branch, check_max_id=False)

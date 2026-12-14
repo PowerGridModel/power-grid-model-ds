@@ -45,32 +45,32 @@ class RadialGridGenerator[T: OldGrid]:
         node_generator = NodeGenerator(grid=grid, seed=seed)
 
         nodes, _loads_low, loads_high = node_generator.run(amount=self.nr_nodes)
-        grid.append(nodes)
-        grid.append(loads_high)
+        grid.add(nodes)
+        grid.add(loads_high)
 
         # create sourceArray
         source_generator = SourceGenerator(grid=grid, seed=seed)
         nodes, sources = source_generator.run(amount=self.nr_sources)
-        grid.append(nodes)
-        grid.append(sources)
+        grid.add(nodes)
+        grid.add(sources)
 
         # create lineArray
         line_generator = LineGenerator(grid=grid, seed=seed)
         lines = line_generator.run(amount=self.nr_nops)
-        grid.append(lines)
+        grid.add(lines)
 
         if create_10_3_kv_net:
             # create 3kV nodes
             nodes, _loads_low, _loads_high = node_generator.run(amount=10, voltage_level=3_000)
-            grid.append(nodes)
-            grid.append(_loads_high)
+            grid.add(nodes)
+            grid.add(_loads_high)
 
             # create transformerArray
             transformer_generator = TransformerGenerator(grid=grid, seed=seed)
             transformers = transformer_generator.run(amount=2)
-            grid.append(transformers)
+            grid.add(transformers)
 
             lines = line_generator.run(amount=0, number_of_routes=0)
-            grid.append(lines[~np.isin(lines.id, grid.line.id)])
+            grid.add(lines[~np.isin(lines.id, grid.line.id)])
 
         return grid
