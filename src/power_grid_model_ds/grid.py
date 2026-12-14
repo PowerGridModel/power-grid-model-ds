@@ -10,6 +10,7 @@ from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph
+from power_grid_model_ds._core.model.grids._modify import resolve_array_input
 
 
 class BaseGrid:
@@ -59,7 +60,7 @@ class BaseGrid:
 
     def add(self, *args: FancyArray, **named_arrays: FancyArray) -> None:
         """Add records to a declared array, inferring its field or naming it explicitly."""
-        name, array = self._resolve_array_input(args, named_arrays)
+        name, array = resolve_array_input(self, args, named_arrays)
 
         if array.size:
             setattr(self, name, fp.concatenate(getattr(self, name), array))
@@ -92,36 +93,3 @@ class BaseGrid:
             removed_ids = set(array.id[mask].tolist()) if "id" in array.columns else set()
             setattr(self, field, array[~mask])
             ids_to_remove.update(removed_ids - ids_to_remove - {EMPTY_ID})
-
-
-    def _resolve_array_input(
-        self, args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
-    ) -> tuple[str, FancyArray]:
-        """Resolve the input array, either passed positionally or by field name,
-        ensuring it matches a declared array type."""
-        if args and named_arrays:
-            raise TypeError("Pass an array positionally or name its field, not both")
-        if len(args) + len(named_arrays) != 1:
-            raise TypeError("Pass exactly one array, either positionally or by field name")
-
-        if args:
-            array = args[0]
-            if not isinstance(array, FancyArray):
-                raise TypeError(f"Expected a FancyArray, got {type(array).__name__}")
-
-            matching_fields = [name for name, array_type in self._array_types.items() if isinstance(array, array_type)]
-            if not matching_fields:
-                raise TypeError(f"No declared array field accepts {type(array).__name__}")
-            if len(matching_fields) > 1:
-                fields = ", ".join(sorted(matching_fields))
-                raise TypeError(f"Array type {type(array).__name__} matches multiple fields: {fields}; name the field")
-            name = matching_fields[0]
-        else:
-            name, array = next(iter(named_arrays.items()))
-            array_type = self._array_types.get(name)
-            if array_type is None:
-                raise TypeError(f"Unknown array field '{name}' for {self.__class__.__name__}")
-            if not isinstance(array, array_type):
-                raise TypeError(f"Expected {name} to be {array_type.__name__}, got {type(array).__name__}")
-
-        return name, array

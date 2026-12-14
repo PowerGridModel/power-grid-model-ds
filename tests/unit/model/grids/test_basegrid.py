@@ -8,7 +8,7 @@ import pytest
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
-from power_grid_model_ds._core.model.grids.basegrid import BaseGrid
+from power_grid_model_ds.grid import BaseGrid
 from power_grid_model_ds.arrays import (
     LineArray,
     NodeArray,

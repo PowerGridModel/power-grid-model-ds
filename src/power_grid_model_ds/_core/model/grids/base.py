@@ -12,7 +12,6 @@ import numpy as np
 import numpy.typing as npt
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
-from power_grid_model_ds._core.model.containers.base import FancyArrayContainer
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
 from power_grid_model_ds._core.model.graphs.models import RustworkxGraphModel
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
@@ -43,6 +42,7 @@ from power_grid_model_ds._core.model.grids._search import (
     get_nearest_substation_node,
     get_typed_branches,
 )
+from power_grid_model_ds.grid import BaseGrid
 from power_grid_model_ds._core.model.grids.serialization.json import (
     deserialize_from_json,
     deserialize_from_json_string,
@@ -88,7 +88,7 @@ G = TypeVar("G", bound="Grid")
 
 
 @dataclass
-class Grid(FancyArrayContainer):
+class Grid(BaseGrid):
     """Grid object containing the entire network and interface to interact with it.
 
     Examples:
