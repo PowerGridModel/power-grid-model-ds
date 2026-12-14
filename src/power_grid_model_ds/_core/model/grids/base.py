@@ -21,7 +21,7 @@ from power_grid_model_ds._core.model.grids._helpers import (
     create_grid_from_extended_grid,
     merge_grids,
 )
-from power_grid_model_ds._core.model.grids._modify import (
+from power_grid_model_ds._core.model.grids.modify import (
     add_array_to_grid,
     delete_branch,
     delete_branch3,

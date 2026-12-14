@@ -7,7 +7,7 @@ import pytest
 
 from power_grid_model_ds import Grid
 from power_grid_model_ds._core.model.constants import EMPTY_ID
-from power_grid_model_ds._core.model.grids._modify import delete_appliance
+from power_grid_model_ds._core.model.grids.modify import delete_appliance
 from power_grid_model_ds.arrays import (
     AsymGenArray,
     AsymLineArray,

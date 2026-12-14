@@ -10,7 +10,7 @@ from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph
-from power_grid_model_ds._core.model.grids._modify import resolve_array_input
+from power_grid_model_ds._core.model.grids.modify import resolve_array_input
 
 
 class BaseGrid:
