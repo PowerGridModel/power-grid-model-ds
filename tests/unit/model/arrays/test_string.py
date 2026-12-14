@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-from tests.fixtures.arrays import FancyTestArray, LongColumnNameFancyTestArray
+from tests.fixtures.arrays import FancyTestArray, LongColumnNamesArray
 
 # pylint: disable=missing-function-docstring
 
@@ -33,7 +33,7 @@ def test_str_large_array():
 
 
 def test_str_long_column_name():
-    array = LongColumnNameFancyTestArray.zeros(2)
+    array = LongColumnNamesArray.zeros(2)
     array_str = array.as_table(column_width=15)
 
     splits = array_str.replace("\n", "|").split("|")
@@ -56,7 +56,7 @@ def test_str_long_values():
 
 
 def test_str_long_column_name_autosize():
-    array = LongColumnNameFancyTestArray.zeros(2)
+    array = LongColumnNamesArray.zeros(2)
     array_str = str(array)
     assert "this_is_a_very_long_column_name |" in array_str
 

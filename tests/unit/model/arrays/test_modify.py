@@ -9,7 +9,7 @@ import pytest
 from numpy.testing import assert_array_equal
 
 from power_grid_model_ds._core import fancypy as fp
-from tests.fixtures.arrays import FancyNonIdArray, FancyTestArray
+from tests.fixtures.arrays import NonIdArray, FancyTestArray
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 
@@ -92,7 +92,7 @@ class TestUpdateById:
         assert fancy_test_array.get(1).record.test_str == "e"
 
     def test_update_by_id_no_id_column(self):
-        fancy_non_id_array = FancyNonIdArray.zeros(10)
+        fancy_non_id_array = NonIdArray.zeros(10)
         with pytest.raises(ValueError, match=re.escape("Cannot update FancyNonIdArray. no field of name id")):
             fancy_non_id_array.update_by_id([1, 4], test_str="e")
 
@@ -140,19 +140,19 @@ class TestConcatenate:
         assert_array_equal(concatenated.test_str, ["a", "c", "d", "a", "c", "d"])
 
     def test_concatenate_different_fancy_array(self, fancy_test_array: FancyTestArray):
-        different_array = FancyNonIdArray.zeros(10)
+        different_array = NonIdArray.zeros(10)
         with pytest.raises(TypeError):
             fp.concatenate(fancy_test_array, different_array)
 
     def test_concatenate_different_ndarray(self, fancy_test_array: FancyTestArray):
-        different_array = FancyNonIdArray.zeros(10)
+        different_array = NonIdArray.zeros(10)
         with pytest.raises(TypeError):
             fp.concatenate(fancy_test_array, different_array.data)
 
     def test_concatenate_different_fancy_array_same_dtype(self, fancy_test_array: FancyTestArray):
         sub_array = fancy_test_array[["test_str", "test_int"]]
 
-        different_array = FancyNonIdArray.zeros(10)
+        different_array = NonIdArray.zeros(10)
         different_sub_array = different_array[["test_str", "test_int"]]
 
         concatenated = np.concatenate([sub_array, different_sub_array])

@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """helpers for grid tests"""
-from power_grid_model_ds import GraphContainer
 from power_grid_model_ds._core.model.enums.nodes import NodeType
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import (
@@ -11,25 +10,9 @@ from power_grid_model_ds.arrays import (
     NodeArray,
     SourceArray,
     SymLoadArray,
-    ThreeWindingTransformerArray, TransformerArray, LinkArray
+    ThreeWindingTransformerArray
 )
-from power_grid_model_ds.grid import Grid
-
-
-class BasicGrid(Grid):
-    graphs: GraphContainer
-    """The graph representations of the grid."""
-
-    # nodes
-    node: NodeArray
-
-    # branches
-    transformer: TransformerArray
-    line: LineArray
-    link: LinkArray
-
-    source: SourceArray
-    sym_load: SymLoadArray
+from tests.fixtures.grid_classes import BasicGrid
 
 
 def build_basic_grid[T: BasicGrid](grid: T) -> T:

@@ -4,7 +4,7 @@
 import pytest
 
 from power_grid_model_ds.visualizer import save_html
-from tests.fixtures.grids import build_basic_grid
+from tests.fixtures.grid_builders import build_basic_grid
 
 
 @pytest.fixture

@@ -21,7 +21,7 @@ from power_grid_model_ds.arrays import (
     NodeArray,
     TransformerArray,
 )
-from tests.fixtures.arrays import FancyNonIdArray
+from tests.fixtures.arrays import NonIdArray
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 
@@ -35,7 +35,7 @@ class _TwoArraysContainer(FancyArrayContainer):
 @dataclass
 class _FourArraysContainer(_TwoArraysContainer):
     array_3_no_id: IdArray
-    array_4_no_id: FancyNonIdArray
+    array_4_no_id: NonIdArray
 
 
 def test_deepcopy():

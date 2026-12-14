@@ -8,7 +8,7 @@ from numpy.testing import assert_array_equal
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.enums.nodes import NodeType
 from power_grid_model_ds.arrays import LineArray, NodeArray
-from tests.fixtures.grids import build_basic_grid
+from tests.fixtures.grid_builders import build_basic_grid
 
 
 def test_set_feeder_ids(grid):

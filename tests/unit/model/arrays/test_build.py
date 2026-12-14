@@ -15,7 +15,7 @@ from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.arrays.base.errors import ArrayDefinitionError
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds.arrays import AsymVoltageSensorArray
-from tests.fixtures.arrays import DefaultedFancyTestArray, FancyTestArray
+from tests.fixtures.arrays import FancyTestArrayWithDefaults, FancyTestArray
 
 # pylint: disable=missing-function-docstring,missing-class-docstring,duplicate-code
 
@@ -38,7 +38,7 @@ class ExtendedFancyTestArrayNoDefaults(FancyTestArray):
     test_float3: NDArray[np.float64]
 
 
-class ChildArray(DefaultedFancyTestArray):
+class ChildArrayWithDefaults(FancyTestArrayWithDefaults):
     _defaults: ClassVar[dict] = {"test_float4": 42.0}
     _id_columns: ClassVar[set] = {"test_id2"}
     test_float4: NDArray[np.float64]
@@ -108,7 +108,7 @@ def test_build_from_kwargs_with_different_input_lengths():
 def test_build_from_kwargs_with_different_input_lengths_with_defaults():
     # Also fail when defaults are defined
     with pytest.raises(ValueError, match=re.escape("Size of column 'test_bool' does not match other columns.")):
-        DefaultedFancyTestArray(
+        FancyTestArrayWithDefaults(
             id=[1, 2, 3],
             test_int=[3, 0, 4],
             test_float=[4.0, 4.0, 1.0],
@@ -207,7 +207,7 @@ def test_empty_with_sized_dtypes():
 
 
 def test_empty_with_defaults():
-    array = DefaultedFancyTestArray.empty(3)
+    array = FancyTestArrayWithDefaults.empty(3)
     assert array.size == 3
     assert_array_equal([-1, -1, -1], array.id)
     assert_array_equal([4, 4, 4], array.test_int)
@@ -242,9 +242,9 @@ def test_from_sub_ndarray_no_defaults(fancy_test_array: FancyTestArray):
 
 def test_initialization_from_args_with_extra_columns():
     data = np.array([1, 2], dtype=[("id", np.int_), ("undefined", np.int_)])
-    array = DefaultedFancyTestArray(data)
+    array = FancyTestArrayWithDefaults(data)
 
-    assert isinstance(array, DefaultedFancyTestArray)
+    assert isinstance(array, FancyTestArrayWithDefaults)
     assert "undefined" not in array.dtype.names
 
 
@@ -258,7 +258,7 @@ def test_asymmetric_sensor_array():
 
 
 def test_inherit_defaults_from_multiple_parents():
-    array = ChildArray.empty(3)
+    array = ChildArrayWithDefaults.empty(3)
     assert array.size == 3
     assert_array_equal([-1, -1, -1], array.id)
     assert_array_equal([4, 4, 4], array.test_int)
@@ -268,11 +268,11 @@ def test_inherit_defaults_from_multiple_parents():
 
 
 def test_inherit_id_columns():
-    assert ChildArray.get_id_columns() == {"id", "test_id2"}
+    assert ChildArrayWithDefaults.get_id_columns() == {"id", "test_id2"}
 
 
 def test_inherit_defaults():
-    assert ChildArray.get_defaults() == {
+    assert ChildArrayWithDefaults.get_defaults() == {
         "id": -1,
         "test_bool": True,
         "test_float": 4.5,
