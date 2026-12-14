@@ -61,27 +61,21 @@ class ThreePhaseArray(FancyArray):
     test_float2: NDArray3[np.float64]
 
 
+
 class ExtendedNodeArray(NodeArray):
-    """Extends the node array with an output value"""
+    """Test array with extended columns"""
 
+    _defaults: ClassVar = {"u": 0.0, "analysis_flag": 0}
     u: NDArray[np.float64]
+    analysis_flag: NDArray[np.int32]
 
 
-class ExtendedNodeArrayWithDefaults(ExtendedNodeArray):
-    """Extends the node array with an output value"""
+class ExtendedLineArray(LineArray):
+    """Test array with extended columns"""
 
-    _defaults: ClassVar = {"u": 0}
-
-    u: NDArray[np.float64]
-
-
-class AlteredLineArray(LineArray):
+    _defaults: ClassVar = {"i_from": 0.0, "loading_factor": 0.0}
     i_from: NDArray[np.float64]
-
-
-class AlteredLineArrayWithDefaults(AlteredLineArray):
-    """Extends the line array with a defaulted output value"""
-    _defaults: ClassVar = {"i_from": 0}
+    loading_factor: NDArray[np.float64]
 
 
 class ReferenceIdArray(FancyArray):

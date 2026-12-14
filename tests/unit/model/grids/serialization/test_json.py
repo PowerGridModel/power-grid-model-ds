@@ -16,38 +16,12 @@ from numpy.typing import NDArray
 from power_grid_model import DatasetType
 from power_grid_model.utils import json_serialize_to_file
 
+from docs.quick_start import ExtendedNodeArray, ExtendedLineArray
 from power_grid_model_ds import OldGrid, PowerGridModelInterface
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.containers.helpers import container_equal
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
-from power_grid_model_ds.arrays import LineArray, NodeArray as BaseNodeArray
-
-
-class ExtendedNodeArray(BaseNodeArray):
-    """Test array with extended columns"""
-
-    _defaults: ClassVar = {"u": 0.0, "analysis_flag": 0}
-    u: NDArray[np.float64]
-    analysis_flag: NDArray[np.int32]
-
-
-class ExtendedLineArray(LineArray):
-    """Test array with extended columns"""
-
-    _defaults: ClassVar = {"i_from": 0.0, "loading_factor": 0.0}
-    i_from: NDArray[np.float64]
-    loading_factor: NDArray[np.float64]
-
-
-@dataclass
-class ExtendedGrid(OldGrid):
-    """Test grid with extended arrays"""
-
-    node: ExtendedNodeArray
-    line: ExtendedLineArray
-
-    value_extension: float = 0.0
-    str_extension: str = "default"
+from tests.fixtures.grid_classes import BasicGrid, ExtendedGrid
 
 
 class CustomClass:
@@ -57,8 +31,7 @@ class CustomClass:
         self.data = "my data"
 
 
-@dataclass
-class GridWithCustomClass(OldGrid):
+class GridWithCustomClass(BasicGrid):
     """Grid with a custom class attribute (by default not serializable)"""
 
     custom_class: CustomClass = field(default_factory=CustomClass)
@@ -110,7 +83,7 @@ def extended_grid():
 class TestSerializationRoundtrips:
     """Test serialization across different formats and configurations"""
 
-    @pytest.mark.parametrize("grid_fixture", ["basic_grid", "grid"])
+    @pytest.mark.parametrize("grid_fixture", ["basic_grid", "extended_grid"])
     def test_serialization_roundtrip(self, request, grid_fixture: str, tmp_path: Path):
         """Test serialization roundtrip
 
@@ -126,7 +99,7 @@ class TestSerializationRoundtrips:
         loaded_grid = OldGrid.deserialize(path)
         assert loaded_grid == grid
 
-    @pytest.mark.parametrize("grid_fixture", ["basic_grid", "grid"])
+    @pytest.mark.parametrize("grid_fixture", ["basic_grid", "extended_grid"])
     def test_pgm_roundtrip(self, request, grid_fixture: str, tmp_path: Path):
         """Test roundtrip serialization for PGM-compatible grid"""
         # Grid
