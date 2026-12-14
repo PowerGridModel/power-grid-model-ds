@@ -34,7 +34,7 @@ def test_set_feeder_ids_unconnected_node(grid):
     """Test handling of unconnected nodes, these are set to EMPTY_ID"""
     grid = build_basic_grid(grid=grid)
     extra_node = NodeArray.empty(1)
-    grid.append(extra_node)
+    grid.add(extra_node)
     grid.set_feeder_ids()
 
     assert_array_equal(grid.branches.is_feeder, np.array([False, True, False, False, True, False]))
@@ -54,7 +54,7 @@ def test_set_feeder_ids_parallel_line(grid):
     extra_line.to_node = 102
     extra_line.from_status = 1
     extra_line.to_status = 1
-    grid.append(extra_line)
+    grid.add(extra_line)
 
     grid.set_feeder_ids()
 
@@ -85,14 +85,14 @@ def test_set_feeder_to_node(grid):
     """Test that the feeder ids are set correctly when the branch is facing the other way"""
     # Add Substations
     substation = NodeArray(id=[100, 101], u_rated=[21_000, 10_500], node_type=[NodeType.SUBSTATION_NODE.value] * 2)
-    grid.append(substation, check_max_id=False)
+    grid.add(substation, check_max_id=False)
 
     # Add Nodes
     nodes = NodeArray(
         id=[102],
         u_rated=[10_500.0],
     )
-    grid.append(nodes, check_max_id=False)
+    grid.add(nodes, check_max_id=False)
 
     # Add Lines
     lines = LineArray.empty(2)
@@ -101,7 +101,7 @@ def test_set_feeder_to_node(grid):
     lines.to_status = [1] * 2
     lines.from_node = [100, 102]
     lines.to_node = [101, 101]
-    grid.append(lines, check_max_id=False)
+    grid.add(lines, check_max_id=False)
 
     grid.set_feeder_ids()
 

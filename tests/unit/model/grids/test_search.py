@@ -33,13 +33,13 @@ def test_grid_get_nearest_substation_node_no_substation(basic_grid):
 
 def test_branches(grid: OldGrid):
     nodes = NodeArray.zeros(10)
-    grid.append(nodes)
+    grid.add(nodes)
 
     for branch_class in (LineArray, TransformerArray, LinkArray):
         branches = branch_class.zeros(10)
         branches.from_node = nodes.id
         branches.to_node = list(reversed(nodes.id.tolist()))
-        grid.append(branches)
+        grid.add(branches)
 
     expected_ids = np.concatenate((grid.line.id, grid.transformer.id, grid.link.id))
     assert set(expected_ids) == set(grid.branches.id)

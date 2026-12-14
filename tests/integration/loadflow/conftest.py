@@ -47,10 +47,10 @@ def simple_loadflow_grid(grid: OldGrid) -> OldGrid:
     loads.p_specified = [250_000]
     loads.q_specified = [50_000]
 
-    grid.append(nodes)
-    grid.append(lines)
-    grid.append(sources)
-    grid.append(loads)
+    grid.add(nodes)
+    grid.add(lines)
+    grid.add(sources)
+    grid.add(loads)
     return grid
 
 
@@ -106,11 +106,11 @@ def loadflow_grid_with_transformer(grid: OldGrid) -> OldGrid:
         tap_nom=[0],
     )
 
-    grid.append(nodes)
-    grid.append(lines)
-    grid.append(sources)
-    grid.append(loads)
-    grid.append(transformers)
+    grid.add(nodes)
+    grid.add(lines)
+    grid.add(sources)
+    grid.add(loads)
+    grid.add(transformers)
 
     return grid
 
@@ -168,10 +168,10 @@ def grid_with_three_winding_transformer(grid: OldGrid) -> OldGrid:  # noqa: PLR0
     three_winding_transformer.tap_nom = [0]
     three_winding_transformer.tap_size = [1380]
 
-    grid.append(nodes)
-    grid.append(sources)
-    grid.append(loads)
-    grid.append(three_winding_transformer)
+    grid.add(nodes)
+    grid.add(sources)
+    grid.add(loads)
+    grid.add(three_winding_transformer)
     return grid
 
 
@@ -202,10 +202,10 @@ def grid_with_link(grid: OldGrid) -> OldGrid:
     loads.p_specified = [250_000]
     loads.q_specified = [50_000]
 
-    grid.append(nodes)
-    grid.append(lines)
-    grid.append(sources)
-    grid.append(loads)
+    grid.add(nodes)
+    grid.add(lines)
+    grid.add(sources)
+    grid.add(loads)
     return grid
 
 
@@ -224,13 +224,13 @@ def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     sources.node = [2]
     sources.status = [1]
     sources.u_ref = [1.0]
-    grid.append(sources)
+    grid.add(sources)
 
     # node
     nodes = NodeArray.zeros(3)
     nodes.id = [2, 3, 4]
     nodes.u_rated = [1e4, 4e2, 4e2]
-    grid.append(nodes)
+    grid.add(nodes)
 
     # transformer
     transformers = TransformerArray.zeros(1)
@@ -254,7 +254,7 @@ def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     transformers.tap_min = [-11]
     transformers.tap_max = [9]
     transformers.tap_size = [100]
-    grid.append(transformers)
+    grid.add(transformers)
 
     # line
     lines = LineArray.zeros(1)
@@ -267,7 +267,7 @@ def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     lines.x1 = [0.0]
     lines.c1 = [0.0]
     lines.tan1 = [0.0]
-    grid.append(lines)
+    grid.add(lines)
 
     # load
     sym_loads = SymLoadArray.zeros(1)
@@ -277,7 +277,7 @@ def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     sym_loads.type = [LoadGenType.const_power]
     sym_loads.p_specified = [1e3]
     sym_loads.q_specified = [5e3]
-    grid.append(sym_loads)
+    grid.add(sym_loads)
 
     # transformer tap regulator
     transformer_tap_regulators = TransformerTapRegulatorArray.zeros(1)
@@ -289,5 +289,5 @@ def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     transformer_tap_regulators.u_band = [20.0]
     transformer_tap_regulators.line_drop_compensation_r = [0.0]
     transformer_tap_regulators.line_drop_compensation_x = [0.0]
-    grid.append(transformer_tap_regulators)
+    grid.add(transformer_tap_regulators)
     return grid

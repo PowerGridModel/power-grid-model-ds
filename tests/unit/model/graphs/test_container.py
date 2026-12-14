@@ -80,7 +80,7 @@ def test_delete_branch3(
 def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
     nodes = NodeArray.zeros(3)
     nodes.id = [1000, 1001, 1002]
-    basic_grid.append(nodes)
+    basic_grid.add(nodes)
 
     three_winding_transformer = ThreeWindingTransformerArray.zeros(1)
     three_winding_transformer.node_1 = 1000
@@ -89,7 +89,7 @@ def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
     three_winding_transformer.status_1 = 1
     three_winding_transformer.status_2 = 1
     three_winding_transformer.status_3 = 1
-    basic_grid.append(three_winding_transformer)
+    basic_grid.add(three_winding_transformer)
 
     basic_grid.rebuild_graphs()
     graphs = basic_grid.graphs
@@ -103,7 +103,7 @@ def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
 def test_rebuild_graphs_partially_active_three_winding(basic_grid: OldGrid):
     nodes = NodeArray.zeros(3)
     nodes.id = [1000, 1001, 1002]
-    basic_grid.append(nodes)
+    basic_grid.add(nodes)
 
     three_winding_transformer = ThreeWindingTransformerArray.zeros(1)
     three_winding_transformer.node_1 = 1000
@@ -112,7 +112,7 @@ def test_rebuild_graphs_partially_active_three_winding(basic_grid: OldGrid):
     three_winding_transformer.status_1 = 1
     three_winding_transformer.status_2 = 1
     three_winding_transformer.status_3 = 0
-    basic_grid.append(three_winding_transformer)
+    basic_grid.add(three_winding_transformer)
 
     basic_grid.rebuild_graphs()
     graphs = basic_grid.graphs

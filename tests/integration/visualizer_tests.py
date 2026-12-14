@@ -45,7 +45,7 @@ def get_coordinated_three_phase_grid() -> ThreePhaseCoordinatedGrid:
 
     source = SourceArray.empty(1)
     source.node = 1
-    grid.append(source)
+    grid.add(source)
     grid.node.x = [3, 2.5, 2, 1.5, 3.5, 4, 4.5]
     grid.node.x *= scale
     grid.node.y = [3, 4, 3, 4, 3, 4, 3]

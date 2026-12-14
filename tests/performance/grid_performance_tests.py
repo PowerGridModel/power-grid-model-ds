@@ -15,7 +15,7 @@ def perf_test_add_nodes():
         "nodes = NodeArray.zeros({size});"
     }
 
-    code_to_test = ["grid.append(nodes, check_max_id=False);"]
+    code_to_test = ["grid.add(nodes, check_max_id=False);"]
 
     do_performance_test(code_to_test, [10, 200, 1000], 100, setup_code)
 
@@ -26,13 +26,13 @@ def perf_test_add_lines():
         "from power_grid_model_ds._core.model.arrays.pgm_arrays import NodeArray, LineArray;"
         "grid = Grid();"
         "nodes = NodeArray.zeros({size});"
-        "grid.append(nodes);"
+        "grid.add(nodes);"
         "lines = LineArray.zeros({size});"
         "lines.from_node = nodes.id;"
         "lines.to_node = nodes.id;"
     }
 
-    code_to_test = ["grid.append(lines, check_max_id=False);"]
+    code_to_test = ["grid.add(lines, check_max_id=False);"]
 
     do_performance_test(code_to_test, [10, 200, 1000], 100, setup_code)
 

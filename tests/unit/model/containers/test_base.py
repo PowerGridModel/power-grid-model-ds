@@ -155,7 +155,7 @@ def test_append_with_overlapping_ids():
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
     nodes_1.id = [1, 2, 3]
-    grid.append(nodes_1)
+    grid.add(nodes_1)
 
     # Create second array with overlapping IDs [3, 4, 5] (ID 3 overlaps)
     nodes_2 = NodeArray.zeros(3)
@@ -163,7 +163,7 @@ def test_append_with_overlapping_ids():
 
     # This should raise a ValueError due to overlapping ID 3
     with pytest.raises(ValueError, match=re.escape("Cannot append, array contains ids that already exist: {3}")):
-        grid.append(nodes_2)
+        grid.add(nodes_2)
 
 
 def test_append_with_non_overlapping_ids():
@@ -173,14 +173,14 @@ def test_append_with_non_overlapping_ids():
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
     nodes_1.id = [1, 2, 3]
-    grid.append(nodes_1)
+    grid.add(nodes_1)
 
     # Create second array with non-overlapping IDs [4, 5, 6]
     nodes_2 = NodeArray.zeros(3)
     nodes_2.id = [4, 5, 6]
 
     # This should work without error
-    grid.append(nodes_2)
+    grid.add(nodes_2)
 
     # Verify all nodes are in the grid
     assert grid.node.size == 6
@@ -219,7 +219,7 @@ def test_max_id_after_append_with_explicit_ids():
     grid = OldGrid()
     nodes = NodeArray.zeros(3)
     nodes.id = [1, 2, 5]
-    grid.append(nodes)
+    grid.add(nodes)
     assert grid.ids.max() == 5
 
 
@@ -227,14 +227,14 @@ def test_max_id_after_append_with_lower_ids():
     grid = OldGrid()
     nodes = NodeArray.zeros(2)
     nodes.id = [10, 20]
-    grid.append(nodes)
+    grid.add(nodes)
     assert grid.ids.max() == 20
 
     lines = LineArray.zeros(2)
     lines.id = [3, 4]
     lines.from_node = [10, 10]
     lines.to_node = [20, 20]
-    grid.append(lines)
+    grid.add(lines)
     assert grid.ids.max() == 20
 
 
@@ -242,24 +242,24 @@ def test_max_id_after_append_with_higher_ids():
     grid = OldGrid()
     nodes = NodeArray.zeros(2)
     nodes.id = [1, 2]
-    grid.append(nodes)
+    grid.add(nodes)
     assert grid.ids.max() == 2
 
     more_nodes = NodeArray.zeros(2)
     more_nodes.id = [8, 9]
-    grid.append(more_nodes)
+    grid.add(more_nodes)
     assert grid.ids.max() == 9
 
 
 def test_max_id_after_attach_ids():
     grid = OldGrid()
     nodes = NodeArray.zeros(3)
-    grid.append(nodes)  # empty ids -> attach_ids
+    grid.add(nodes)  # empty ids -> attach_ids
     assert set(grid.node.id.tolist()) == {1, 2, 3}
     assert grid.ids.max() == 3
 
     more_nodes = NodeArray.zeros(2)
-    grid.append(more_nodes)
+    grid.add(more_nodes)
     assert set(more_nodes.id.tolist()) == {4, 5}
     assert grid.ids.max() == 5
 

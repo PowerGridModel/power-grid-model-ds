@@ -14,7 +14,7 @@ class TestGetReversedBranches:
         grid = OldGrid.from_txt("2 1 4 ", "3 2 5")
         source = SourceArray.empty(1)
         source.node = 1
-        grid.append(source)
+        grid.add(source)
 
         assert grid.branches.from_node.tolist() == [2, 3]
         assert grid.branches.to_node.tolist() == [1, 2]
@@ -86,7 +86,7 @@ class TestSetBranchOrientations:
         source = SourceArray.empty(1)
         source.node = 1
 
-        grid.append(source)
+        grid.add(source)
 
         assert grid.branches.from_node.tolist() == [2, 3]
         assert grid.branches.to_node.tolist() == [1, 2]
@@ -114,7 +114,7 @@ class TestSetBranchOrientations:
         grid = OldGrid.from_txt(*txt_grid)
         source = SourceArray.empty(1)
         source.node = 1
-        grid.append(source)
+        grid.add(source)
 
         grid.set_branch_orientations()
 
@@ -136,13 +136,13 @@ class TestSetBranchOrientations:
         source1.node = 1
         source2 = SourceArray.empty(1)
         source2.node = 3
-        grid.append(source1)
-        grid.append(source2)
+        grid.add(source1)
+        grid.add(source2)
 
         grid.set_branch_orientations()
 
         expected_grid = OldGrid.from_txt(*expected_txt_grid)
-        expected_grid.append(grid.source)  # append for comparison
+        expected_grid.add(grid.source)  # append for comparison
         assert grid == expected_grid
 
     @pytest.mark.parametrize(
@@ -158,7 +158,7 @@ class TestSetBranchOrientations:
         grid = OldGrid.from_txt(*txt_grid)
         source = SourceArray.empty(1)
         source.node = 1
-        grid.append(source)
+        grid.add(source)
 
         reversed_branches = grid.set_branch_orientations()
         assert len(reversed_branches) == n_reversed
@@ -167,7 +167,7 @@ class TestSetBranchOrientations:
         grid = OldGrid.from_txt("1 2 11", "3 2 12")
         source = SourceArray.empty(1)
         source.node = 1
-        grid.append(source)
+        grid.add(source)
 
         # Open the line from 3 to 2.
         grid.make_inactive(grid.line.get(12), at_to_side=False)
@@ -182,11 +182,11 @@ class TestSetBranchOrientations:
         grid = OldGrid.from_txt("1 2 11", "3 2 12,open")
         source = SourceArray.empty(1)
         source["node"] = 1
-        grid.append(source)
+        grid.add(source)
 
         source2 = SourceArray.empty(1)
         source2["node"] = 3
-        grid.append(source2)
+        grid.add(source2)
 
         # Open the line from 3 to 2.
         reversed_branches = grid.set_branch_orientations()

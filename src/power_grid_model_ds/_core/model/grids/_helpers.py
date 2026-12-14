@@ -23,7 +23,7 @@ def create_grid_from_extended_grid[G: OldGrid](grid_class: type[G], extended: G)
     new_grid = grid_class.empty()
 
     # Add nodes first, so that branches can reference them
-    new_grid.append(new_grid.node.__class__.from_extended(extended.node))
+    new_grid.add(new_grid.node.__class__.from_extended(extended.node))
 
     for field in fields(new_grid):
         if field.name == "node":
@@ -31,7 +31,7 @@ def create_grid_from_extended_grid[G: OldGrid](grid_class: type[G], extended: G)
         if isinstance(field.type, type) and issubclass(field.type, FancyArray):
             extended_array = getattr(extended, field.name)
             new_array = field.type.from_extended(extended_array)
-            new_grid.append(new_array, check_max_id=False)
+            new_grid.add(new_array, check_max_id=False)
     return new_grid
 
 
@@ -70,7 +70,7 @@ def merge_grids(grid, other_grid, mode: Literal["keep_ids", "recalculate_ids"]):
 
     # Append all arrays from the other grid to this grid
     for array in other_grid_all_arrays:
-        grid.append(array, check_max_id=False)
+        grid.add(array, check_max_id=False)
 
     if mode == "keep_ids":
         try:

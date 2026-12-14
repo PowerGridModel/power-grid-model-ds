@@ -25,7 +25,7 @@ _logger = logging.getLogger(__name__)
 
 
 def add_array_to_grid(grid: "OldGrid", array: FancyArray, check_max_id: bool = True) -> None:
-    """See Grid.append()"""
+    """See grid.add()"""
     grid._append(array, check_max_id=check_max_id)  # noqa # pylint: disable=protected-access
     # pylint: disable=protected-access
     grid.graphs._append(array)  # noqa: SLF001

@@ -94,8 +94,8 @@ def test_generate_random_lines(grid: OldGrid):
     sources.status = [1]
     sources.u_ref = [1]
 
-    grid.append(nodes)
-    grid.append(sources)
+    grid.add(nodes)
+    grid.add(sources)
 
     line_generator = LineGenerator(grid=grid, seed=0)
     lines = line_generator.run(amount=2)
@@ -125,8 +125,8 @@ def test_create_routes(grid: OldGrid):
     sources.status = [1]
     sources.u_ref = [1]
 
-    grid.append(nodes)
-    grid.append(sources)
+    grid.add(nodes)
+    grid.add(sources)
 
     line_generator = LineGenerator(grid=grid, seed=0)
     assert len(line_generator.line_array) == 0
@@ -188,9 +188,9 @@ def test_connect_nodes(grid: OldGrid):
     line_array.from_status = [1]
     line_array.to_status = [1]
 
-    grid.append(nodes)
-    grid.append(sources)
-    grid.append(line_array)
+    grid.add(nodes)
+    grid.add(sources)
+    grid.add(line_array)
 
     line_generator = LineGenerator(grid=grid, seed=0)
     line_generator.line_array = line_array
@@ -225,9 +225,9 @@ def test_create_nops(grid: OldGrid):
     line_array.from_status = [1, 1]
     line_array.to_status = [1, 1]
 
-    grid.append(nodes)
-    grid.append(sources)
-    grid.append(line_array)
+    grid.add(nodes)
+    grid.add(sources)
+    grid.add(line_array)
 
     line_generator = LineGenerator(grid=grid, seed=0)
     line_generator.line_array = line_array

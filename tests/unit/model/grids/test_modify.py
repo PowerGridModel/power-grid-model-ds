@@ -32,7 +32,7 @@ def test_grid_append_node(basic_grid: OldGrid):
     grid = basic_grid
 
     new_node = NodeArray.zeros(1)
-    grid.append(new_node)
+    grid.add(new_node)
 
     assert len(grid.node) == 7
     assert EMPTY_ID not in grid.node.id
@@ -68,7 +68,7 @@ def test_grid_delete_node_with_three_winding_transformer(
     new_three_winding_transformer.node_1 = three_winding_node_id
     new_three_winding_transformer.node_2 = 103
     new_three_winding_transformer.node_3 = 104
-    grid.append(new_three_winding_transformer)
+    grid.add(new_three_winding_transformer)
 
     target_node = grid.node.get(101)
     grid.delete_node(node=target_node)
@@ -345,7 +345,7 @@ def test_grid_add_line(basic_grid: OldGrid):
 
     assert not grid.graphs.complete_graph.has_branch(102, 105)
 
-    grid.append(line)
+    grid.add(line)
 
     assert len(grid.line) == 5
     assert EMPTY_ID not in grid.line.id
@@ -405,7 +405,7 @@ def test_grid_delete_transformer_with_regulator(basic_grid: OldGrid):
     grid = basic_grid
     transformer_regulator = TransformerTapRegulatorArray.zeros(1)
     transformer_regulator.regulated_object = 301
-    grid.append(transformer_regulator)
+    grid.add(transformer_regulator)
 
     assert len(grid.transformer_tap_regulator) == 1
 
@@ -425,7 +425,7 @@ def test_grid_add_link(basic_grid: OldGrid):
 
     assert len(grid.link) == 1
     assert not grid.graphs.complete_graph.has_branch(105, 103)
-    grid.append(new_link_array)
+    grid.add(new_link_array)
     assert len(grid.link) == 2
     assert EMPTY_ID not in grid.link.id
     assert grid.graphs.complete_graph.has_branch(105, 103)
@@ -440,7 +440,7 @@ def test_grid_add_tranformer(basic_grid: OldGrid):
 
     assert len(grid.transformer) == 1
     assert not grid.graphs.complete_graph.has_branch(105, 103)
-    grid.append(new_transformer_array)
+    grid.add(new_transformer_array)
     assert len(grid.transformer) == 2
     assert EMPTY_ID not in grid.transformer.id
     assert grid.graphs.complete_graph.has_branch(105, 103)
@@ -464,7 +464,7 @@ def test_grid_add_three_winding_transformer():
     grid = OldGrid()
     nodes = NodeArray.zeros(3)
     nodes.id = [102, 103, 104]
-    grid.append(nodes)
+    grid.add(nodes)
 
     three_winding_transformer = ThreeWindingTransformerArray.zeros(1)
     three_winding_transformer.node_1 = 102
@@ -473,7 +473,7 @@ def test_grid_add_three_winding_transformer():
     three_winding_transformer.status_1 = 1
     three_winding_transformer.status_2 = 1
     three_winding_transformer.status_3 = 1
-    grid.append(three_winding_transformer)
+    grid.add(three_winding_transformer)
 
     assert len(grid.three_winding_transformer) == 1
     assert grid.graphs.active_graph.has_branch(102, 103)
@@ -559,7 +559,7 @@ def test_grid_double_inactivate_branch(basic_grid: OldGrid):
     parallel_line.to_node = 103
     parallel_line.from_status = 1
     parallel_line.to_status = 1
-    grid.append(parallel_line)
+    grid.add(parallel_line)
 
     target_line = grid.line.get(202)
     graph = grid.graphs.active_graph

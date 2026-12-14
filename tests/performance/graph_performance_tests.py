@@ -40,7 +40,7 @@ def perftest_rebuild_graphs():
 
 def perftest_append_node():
     code_to_test = (
-        "from power_grid_model_ds.arrays import NodeArray;new_node = NodeArray.zeros(1);grid.append(new_node)"
+        "from power_grid_model_ds.arrays import NodeArray;new_node = NodeArray.zeros(1);grid.add(new_node)"
     )
     do_performance_test(code_to_test, GRAPH_SIZES, 100, setup_codes=GRAPH_SETUP_CODES)
 

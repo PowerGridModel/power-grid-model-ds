@@ -75,8 +75,8 @@ def extended_grid():
         i_from=[150.5, 120.3],
         loading_factor=[0.75, 0.68],
     )
-    grid.append(nodes)
-    grid.append(lines)
+    grid.add(nodes)
+    grid.add(lines)
     return grid
 
 
@@ -244,7 +244,7 @@ class TestExtensionHandling:
 
         # Add some basic grid data
         nodes = grid.node.__class__(id=[1, 2], u_rated=[10000, 10000])
-        grid.append(nodes)
+        grid.add(nodes)
 
         # Add custom metadata
         custom_data = CustomMetadataArray(id=[100, 200, 300], metadata_value=[1.5, 2.5, 3.5], category=[1, 2, 1])
