@@ -36,7 +36,7 @@ def create_grid_from_extended_grid[G: OldGrid](grid_class: type[G], extended: G)
 
 
 def create_empty_grid[G: OldGrid](grid_class: type[G], graph_model: type[BaseGraphModel] = RustworkxGraphModel) -> G:
-    """See Grid.empty()"""
+    """See Grid()"""
     empty_fields = grid_class._get_empty_fields()  # noqa # pylint: disable=protected-access
     empty_fields["graphs"] = GraphContainer.empty(graph_model=graph_model)
     return grid_class(**empty_fields)

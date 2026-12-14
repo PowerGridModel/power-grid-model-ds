@@ -94,6 +94,6 @@ class OldGrid(Grid):
     Examples:
 
         >>> from power_grid_model_ds import OldGrid
-        >>> grid = OldGrid.empty()
+        >>> grid = OldGrid()
         >>> grid
     """

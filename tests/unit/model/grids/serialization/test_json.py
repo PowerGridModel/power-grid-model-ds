@@ -55,7 +55,7 @@ def basic_grid():
 @pytest.fixture
 def extended_grid():
     """Extended grid fixture with additional columns"""
-    grid = ExtendedGrid.empty()
+    grid = ExtendedGrid()
     grid.value_extension = 1.0
     grid.str_extension = "not_default"
     nodes = ExtendedNodeArray(

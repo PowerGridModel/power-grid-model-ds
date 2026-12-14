@@ -18,7 +18,7 @@ def reset_server_state() -> None:
 def test_server_state():
     assert server_state._state.grid is None
 
-    test_grid_data = OldGrid.empty()
+    test_grid_data = OldGrid()
     update_data = {"node": np.array([[1, 2], [3, 4]])}
     output_data = {"node": np.array([[5, 6], [7, 8]])}
     server_state.set_app_state(test_grid_data, update_data=update_data, output_data=output_data)

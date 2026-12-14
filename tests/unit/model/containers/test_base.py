@@ -39,7 +39,7 @@ class _FourArraysContainer(_TwoArraysContainer):
 
 
 def test_deepcopy():
-    container = OldGrid.empty()
+    container = OldGrid()
     container.node = NodeArray.zeros(1)
     container.line = LineArray.zeros(1)
     container.transformer = TransformerArray.zeros(1)
@@ -123,7 +123,7 @@ def test_search_for_id_no_arrays():
 
 
 def test_search_for_id_match_in_two_arrays():
-    container = OldGrid.empty()
+    container = OldGrid()
     container.node = NodeArray.zeros(1)
     container.node.id = 42
 
@@ -137,7 +137,7 @@ def test_search_for_id_match_in_two_arrays():
 
 
 def test_search_for_id_no_match_in_two_arrays():
-    container = OldGrid.empty()
+    container = OldGrid()
     container.node = NodeArray.zeros(1)
     container.node.id = 41
 
@@ -150,7 +150,7 @@ def test_search_for_id_no_match_in_two_arrays():
 
 def test_append_with_overlapping_ids():
     """Test that appending arrays with overlapping IDs raises an error."""
-    grid = OldGrid.empty()
+    grid = OldGrid()
 
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
@@ -168,7 +168,7 @@ def test_append_with_overlapping_ids():
 
 def test_append_with_non_overlapping_ids():
     """Test that appending arrays with non-overlapping IDs works correctly."""
-    grid = OldGrid.empty()
+    grid = OldGrid()
 
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
@@ -216,7 +216,7 @@ def test_max_id_empty_container():
 
 
 def test_max_id_after_append_with_explicit_ids():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(3)
     nodes.id = [1, 2, 5]
     grid.append(nodes)
@@ -224,7 +224,7 @@ def test_max_id_after_append_with_explicit_ids():
 
 
 def test_max_id_after_append_with_lower_ids():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(2)
     nodes.id = [10, 20]
     grid.append(nodes)
@@ -239,7 +239,7 @@ def test_max_id_after_append_with_lower_ids():
 
 
 def test_max_id_after_append_with_higher_ids():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(2)
     nodes.id = [1, 2]
     grid.append(nodes)
@@ -252,7 +252,7 @@ def test_max_id_after_append_with_higher_ids():
 
 
 def test_max_id_after_attach_ids():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(3)
     grid.append(nodes)  # empty ids -> attach_ids
     assert set(grid.node.id.tolist()) == {1, 2, 3}
@@ -265,7 +265,7 @@ def test_max_id_after_attach_ids():
 
 
 def test_max_id_attach_ids_directly():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(2)
     grid.attach_ids(nodes)
     assert nodes.id.tolist() == [1, 2]
@@ -286,7 +286,7 @@ def test_max_id_after_rebuild_ids_decreases():
 
 
 def test_max_id_after_rebuild_ids_empty():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     grid._id_tracker = IdTracker({99})
     grid.rebuild_ids()
     assert grid.ids.as_set == set()

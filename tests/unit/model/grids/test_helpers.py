@@ -90,7 +90,7 @@ class TestMergeGrids:
             grid1.merge(grid2, mode="invalid_mode")  # type: ignore[call-overload]
 
     def test_merge_recalculate_extended_grid(self):
-        grid1 = ExtendedGrid.empty()
+        grid1 = ExtendedGrid()
 
         grid1.append(ExtendedNodeArrayWithDefaults.empty(3))  # added to create offset
 

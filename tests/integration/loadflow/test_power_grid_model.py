@@ -321,7 +321,7 @@ class TestCreateGridFromInputData:
         )
 
     def test_create_extended_grid_with_default_from_input_data(self, input_data_pgm):
-        grid = ExtendedGrid.empty()
+        grid = ExtendedGrid()
 
         core_interface = PowerGridModelInterface(grid=grid, input_data=input_data_pgm)
 

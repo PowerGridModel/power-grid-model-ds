@@ -22,7 +22,7 @@ from power_grid_model_ds._core.visualizer.grid_utils import (
 def test_extend_grid_dynamically_with_pgm_dataset(dataset_type):
     extra_dataset = {k: initialize_array(dataset_type, k, (2, 3)) for k in ComponentType}
     DynamicGrid = extend_grid_dynamically(OldGrid, extra_dataset=extra_dataset)
-    dynamic_grid_obj = DynamicGrid.empty()
+    dynamic_grid_obj = DynamicGrid()
     for grid_attr, extra_dataset_array in extra_dataset.items():
         grid_array = getattr(dynamic_grid_obj, grid_attr)
         extra_dataset_dtype_fields = extra_dataset_array.dtype.fields
@@ -44,7 +44,7 @@ def test_extend_grid_dynamically_with_pgm_dataset(dataset_type):
     [DatasetType.input, DatasetType.update, DatasetType.sym_output, DatasetType.sc_output, DatasetType.asym_output],
 )
 def test_dynamic_grid_obj_from_grid(dataset_type):
-    grid = OldGrid.empty()
+    grid = OldGrid()
 
     for attr in OldGrid.__annotations__:
         if isinstance(getattr(grid, attr), FancyArray):

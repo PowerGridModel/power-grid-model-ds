@@ -47,7 +47,7 @@ def test_search_element_no_input():
 
 
 def test_search_element_with_asym_column():
-    server_state.set_app_state(OldGrid.empty())
+    server_state.set_app_state(OldGrid())
     with pytest.raises(PreventUpdate):
         search_element(group="asym_gen", column="p_specified", operator="=", value="100", stylesheet=DEFAULT_STYLESHEET)
 
@@ -91,7 +91,7 @@ def test_hide_arrows():
 
 
 def test_element_selection_callback():
-    grid = ThreePhaseGrid.empty()
+    grid = ThreePhaseGrid()
     grid.node = ThreePhaseNodeArray.empty(1)
     grid.node.id = [1]
     grid.node.u_rated = [100.0]
@@ -161,7 +161,7 @@ def test_cell_selection_graph_invalid_trigger():
 
 
 def test_cell_selection_graph_no_data(mock_cell_clicked_ctx):
-    server_state.set_app_state(OldGrid.empty())
+    server_state.set_app_state(OldGrid())
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "none"}
@@ -171,7 +171,7 @@ def test_cell_selection_graph_no_data(mock_cell_clicked_ctx):
 def test_cell_selection_graph_with_output_data(mock_cell_clicked_ctx):
     dtype = np.dtype([("id", np.int32), ("u_rated", np.float64)])
     output_data = {ComponentType.node: np.array([[(1, 400.0)], [(9, 99.0)], [(1, 410.0)]], dtype=dtype)}
-    server_state.set_app_state(OldGrid.empty(), output_data=output_data)
+    server_state.set_app_state(OldGrid(), output_data=output_data)
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "block"}
@@ -187,7 +187,7 @@ def test_cell_selection_graph_three_phase_output_data(mock_cell_clicked_ctx):
             [[(1, [400.0, 401.0, 402.0])], [(9, [99, 99, 99])], [(1, [410.0, 411.0, 412.0])]], dtype=dtype
         )
     }
-    server_state.set_app_state(OldGrid.empty(), output_data=output_data)
+    server_state.set_app_state(OldGrid(), output_data=output_data)
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "block"}

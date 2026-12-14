@@ -35,7 +35,7 @@ def get_installed_graph_models() -> dict[str, type[BaseGraphModel]]:
 @pytest.fixture
 def grid() -> OldGrid:
     """A grid fixture that will be parametrized"""
-    return OldGrid.empty()
+    return OldGrid()
 
 
 @pytest.fixture

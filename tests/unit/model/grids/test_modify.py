@@ -24,7 +24,7 @@ from power_grid_model_ds.arrays import (
     TransformerArray,
     TransformerTapRegulatorArray,
 )
-from tests.fixtures.arrays import AlteredLineArrayWithDefaults, ExtendedNodeArrayWithDefaults
+from tests.fixtures.arrays import ExtendedNodeArray, ExtendedLineArray
 from tests.fixtures.grid_classes import ExtendedGrid
 
 
@@ -461,7 +461,7 @@ def test_grid_delete_tranformer(basic_grid: OldGrid):
 
 
 def test_grid_add_three_winding_transformer():
-    grid = OldGrid.empty()
+    grid = OldGrid()
     nodes = NodeArray.zeros(3)
     nodes.id = [102, 103, 104]
     grid.append(nodes)
@@ -630,17 +630,17 @@ def test_grid_make_inactive_to_side(basic_grid: OldGrid):
 
 def test_add_active_branch_to_extended_grid():
     """Test adding a branch to the custom grid"""
-    grid = ExtendedGrid.empty()
-    nodes = ExtendedNodeArrayWithDefaults.zeros(2)
-    grid.append(nodes)
+    grid = ExtendedGrid()
+    nodes = ExtendedNodeArray.zeros(2)
+    grid.add(nodes)
 
-    line = AlteredLineArrayWithDefaults.zeros(1)
+    line = ExtendedLineArray.zeros(1)
     line.from_node = nodes[0].id
     line.to_node = nodes[1].id
     line.from_status = 1
     line.to_status = 1
     assert grid.line.size == 0
-    grid.append(line)
+    grid.add(line)
     assert grid.line.size == 1
     assert len(grid.graphs.active_graph.external_ids) == 2
 
