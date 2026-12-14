@@ -14,10 +14,11 @@ from power_grid_model_ds.arrays import (
     BranchArray,
     NodeArray,
 )
-from power_grid_model_ds.grid import BaseGrid
+
 
 if TYPE_CHECKING:
     from .base import Grid
+    from power_grid_model_ds.grid import BaseGrid
 
 
 _logger = logging.getLogger(__name__)
@@ -156,7 +157,7 @@ def delete_appliance(grid: "Grid", appliance: ApplianceArray) -> None:
 
 
 def resolve_array_input(
-    grid: BaseGrid, args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
+    grid: "BaseGrid", args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
 ) -> tuple[str, FancyArray]:
     """Resolve the input array, either passed positionally or by field name,
     ensuring it matches a declared array type."""
