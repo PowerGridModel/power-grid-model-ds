@@ -43,7 +43,7 @@ class MultiArrayGrid(BaseGrid):
 
 
 def test_base_grid_only_initializes_declared_arrays():
-    grid = MinimalGrid.empty()
+    grid = MinimalGrid()
     assert isinstance(grid.node, NodeArray)
     assert isinstance(grid.line, LineArray)
     assert not hasattr(grid, "source")
@@ -60,7 +60,7 @@ def test_base_grid_accepts_provided_arrays():
 
 
 def test_base_grid_inherits_declared_arrays():
-    grid = ExtendedMinimalGrid.empty()
+    grid = ExtendedMinimalGrid()
 
     assert set(ExtendedMinimalGrid._array_types) == {"node", "line", "source"}
     assert isinstance(grid.node, NodeArray)
@@ -80,7 +80,7 @@ def test_base_grid_rejects_a_different_array_type():
 
 class TestGridAdd:
     def test_infers_array_field_from_positional_array(self):
-        grid = MinimalGrid.empty()
+        grid = MinimalGrid()
         nodes = NodeArray.empty(2)
 
         grid.add(nodes)
@@ -88,13 +88,13 @@ class TestGridAdd:
         assert len(grid.node) == 2
 
     def test_accepts_explicit_field_name(self):
-        grid = MinimalGrid.empty()
+        grid = MinimalGrid()
         lines = LineArray.empty(1)
         grid.add(line=lines)
         assert len(grid.line) == 1
 
     def test_updates_graphs_when_grid_exposes_them(self):
-        grid = GraphEnabledGrid.empty()
+        grid = GraphEnabledGrid()
         assert isinstance(grid.graphs, GraphContainer)
         nodes = NodeArray.empty(2)
         nodes.id = [1, 2]
@@ -106,16 +106,16 @@ class TestGridAdd:
 
     def test_rejects_unknown_field_name(self):
         with pytest.raises(TypeError, match="Unknown array field 'source'"):
-            MinimalGrid.empty().add(source=SourceArray())
+            MinimalGrid().add(source=SourceArray())
 
     def test_rejects_ambiguous_positional_array(self):
         with pytest.raises(TypeError, match="matches multiple fields: first_node, second_node"):
-            AmbiguousGrid.empty().add(NodeArray.empty(1))
+            AmbiguousGrid().add(NodeArray.empty(1))
 
     def test_rejects_mixed_and_multiple_inputs(self):
-        grid = MinimalGrid.empty()
         nodes = NodeArray.empty(1)
 
+        grid = MinimalGrid()
         with pytest.raises(TypeError, match="Pass an array positionally or name its field, not both"):
             grid.add(nodes, node=nodes)
         with pytest.raises(TypeError, match="Pass exactly one array"):
@@ -154,7 +154,7 @@ class TestGridRemove:
         assert removal_order == [NodeArray, LineArray, SourceArray]
 
     def test_removes_ids_across_declared_arrays(self):
-        nodes = NodeArray.empty(2)
+        nodes = NodeArray(2)
         nodes.id = [1, 2]
         transformers = TransformerArray.empty(1)
         transformers.id = [10]
@@ -169,7 +169,7 @@ class TestGridRemove:
         assert grid.transformer_tap_regulator.size == 0
 
     def test_keeps_records_with_unrequested_ids(self):
-        nodes = NodeArray.empty(2)
+        nodes = NodeArray(2)
         nodes.id = [1, 2]
         transformers = TransformerArray.empty(1)
         transformers.id = [10]
@@ -187,7 +187,7 @@ class TestGridRemove:
         assert grid.transformer_tap_regulator.size == 0
 
     def test_removing_node_id_cascades_to_transformer_and_tap_regulator(self):
-        nodes = NodeArray.empty(2)
+        nodes = NodeArray(2)
         nodes.id = [1, 2]
         transformers = TransformerArray.empty(1)
         transformers.id = [10]
@@ -207,4 +207,4 @@ class TestGridRemove:
     def test_rejects_empty_ids(self):
         nodes = NodeArray.empty(1)
         with pytest.raises(ValueError, match="Cannot remove records with empty IDs"):
-            MinimalGrid.empty().remove(nodes.id.tolist())
+            MinimalGrid().remove(nodes.id.tolist())
