@@ -179,7 +179,7 @@ def resolve_array_input(
         name = matching_fields[0]
     else:
         name, array = next(iter(named_arrays.items()))
-        array_type = self._array_types.get(name)
+        array_type = grid._array_types.get(name)
         if array_type is None:
             raise TypeError(f"Unknown array field '{name}' for {self.__class__.__name__}")
         if not isinstance(array, array_type):
