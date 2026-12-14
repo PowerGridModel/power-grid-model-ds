@@ -125,6 +125,19 @@ class TestGridAdd:
 
 
 class TestGridRemove:
+    @pytest.fixture
+    def grid_with_transformer_and_tap_regulator(self):
+        nodes = NodeArray.empty(2)
+        nodes.id = [1, 2]
+        transformers = TransformerArray.empty(1)
+        transformers.id = [10]
+        transformers.from_node = [1]
+        transformers.to_node = [2]
+        tap_regulators = TransformerTapRegulatorArray.empty(1)
+        tap_regulators.id = [20]
+        tap_regulators.regulated_object = [10]
+        return MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+
     def test_removal_priorities(self):
         assert FancyArray._removal_priority == 1000
         assert NodeArray._removal_priority == 1
@@ -154,7 +167,7 @@ class TestGridRemove:
         assert removal_order == [NodeArray, LineArray, SourceArray]
 
     def test_removes_ids_across_declared_arrays(self):
-        nodes = NodeArray(2)
+        nodes = NodeArray.empty(2)
         nodes.id = [1, 2]
         transformers = TransformerArray.empty(1)
         transformers.id = [10]
@@ -168,17 +181,8 @@ class TestGridRemove:
         assert grid.transformer.id.tolist() == [10]
         assert grid.transformer_tap_regulator.size == 0
 
-    def test_keeps_records_with_unrequested_ids(self):
-        nodes = NodeArray(2)
-        nodes.id = [1, 2]
-        transformers = TransformerArray.empty(1)
-        transformers.id = [10]
-        transformers.from_node = [1]
-        transformers.to_node = [2]
-        tap_regulators = TransformerTapRegulatorArray.empty(1)
-        tap_regulators.id = [20]
-        tap_regulators.regulated_object = [10]
-        grid = MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+    def test_keeps_records_with_unrequested_ids(self, grid_with_transformer_and_tap_regulator):
+        grid = grid_with_transformer_and_tap_regulator
 
         grid.remove([20])
 
@@ -186,17 +190,10 @@ class TestGridRemove:
         assert grid.transformer.id.tolist() == [10]
         assert grid.transformer_tap_regulator.size == 0
 
-    def test_removing_node_id_cascades_to_transformer_and_tap_regulator(self):
-        nodes = NodeArray(2)
-        nodes.id = [1, 2]
-        transformers = TransformerArray.empty(1)
-        transformers.id = [10]
-        transformers.from_node = [1]
-        transformers.to_node = [2]
-        tap_regulators = TransformerTapRegulatorArray.empty(1)
-        tap_regulators.id = [20]
-        tap_regulators.regulated_object = [10]
-        grid = MultiArrayGrid(node=nodes, transformer=transformers, transformer_tap_regulator=tap_regulators)
+    def test_removing_node_id_cascades_to_transformer_and_tap_regulator(
+        self, grid_with_transformer_and_tap_regulator
+    ):
+        grid = grid_with_transformer_and_tap_regulator
 
         grid.remove([1])
 
