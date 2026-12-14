@@ -171,7 +171,7 @@ def resolve_array_input(
         if not isinstance(array, FancyArray):
             raise TypeError(f"Expected a FancyArray, got {type(array).__name__}")
 
-        matching_fields = [name for name, array_type in self._array_types.items() if isinstance(array, array_type)]
+        matching_fields = [name for name, array_type in grid._array_types.items() if isinstance(array, array_type)]
         if not matching_fields:
             raise TypeError(f"No declared array field accepts {type(array).__name__}")
         if len(matching_fields) > 1:
@@ -182,7 +182,7 @@ def resolve_array_input(
         name, array = next(iter(named_arrays.items()))
         array_type = grid._array_types.get(name)
         if array_type is None:
-            raise TypeError(f"Unknown array field '{name}' for {self.__class__.__name__}")
+            raise TypeError(f"Unknown array field '{name}' for {grid.__class__.__name__}")
         if not isinstance(array, array_type):
             raise TypeError(f"Expected {name} to be {array_type.__name__}, got {type(array).__name__}")
 
