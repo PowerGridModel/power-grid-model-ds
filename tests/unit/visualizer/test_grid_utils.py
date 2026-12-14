@@ -7,7 +7,7 @@ from power_grid_model import AttributeType, ComponentType, DatasetType, initiali
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import empty
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer.grid_utils import (
     dynamic_grid_obj_from_grid,
     extend_grid_dynamically,
@@ -21,7 +21,7 @@ from power_grid_model_ds._core.visualizer.grid_utils import (
 )
 def test_extend_grid_dynamically_with_pgm_dataset(dataset_type):
     extra_dataset = {k: initialize_array(dataset_type, k, (2, 3)) for k in ComponentType}
-    DynamicGrid = extend_grid_dynamically(Grid, extra_dataset=extra_dataset)
+    DynamicGrid = extend_grid_dynamically(OldGrid, extra_dataset=extra_dataset)
     dynamic_grid_obj = DynamicGrid.empty()
     for grid_attr, extra_dataset_array in extra_dataset.items():
         grid_array = getattr(dynamic_grid_obj, grid_attr)
@@ -44,9 +44,9 @@ def test_extend_grid_dynamically_with_pgm_dataset(dataset_type):
     [DatasetType.input, DatasetType.update, DatasetType.sym_output, DatasetType.sc_output, DatasetType.asym_output],
 )
 def test_dynamic_grid_obj_from_grid(dataset_type):
-    grid = Grid.empty()
+    grid = OldGrid.empty()
 
-    for attr in Grid.__annotations__:
+    for attr in OldGrid.__annotations__:
         if isinstance(getattr(grid, attr), FancyArray):
             grid_array = getattr(grid, attr).__class__.empty(2)
             grid_array[:] = 99
@@ -54,7 +54,7 @@ def test_dynamic_grid_obj_from_grid(dataset_type):
 
     extra_dataset = {k: initialize_array(dataset_type, k, (2, 3)) for k in ComponentType}
 
-    DynamicGrid = extend_grid_dynamically(Grid, extra_dataset=extra_dataset)
+    DynamicGrid = extend_grid_dynamically(OldGrid, extra_dataset=extra_dataset)
     new_grid_obj = dynamic_grid_obj_from_grid(DynamicGrid, grid)
 
     for grid_attr in DynamicGrid.__annotations__:

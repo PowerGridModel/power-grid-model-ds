@@ -11,10 +11,10 @@ from power_grid_model import ComponentType
 from power_grid_model_ds._core.model.enums.nodes import NodeType
 
 if TYPE_CHECKING:
-    from power_grid_model_ds._core.model.grids.base import Grid
+    from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
-def serialize_to_str[G: Grid](grid: G) -> str:
+def serialize_to_str[G: OldGrid](grid: G) -> str:
     """See Grid.__str__()"""
     grid_str = ""
 
@@ -51,19 +51,19 @@ def serialize_to_str[G: Grid](grid: G) -> str:
     return grid_str
 
 
-def deserialize_from_str[G: Grid](grid_class: type[G], *args: str) -> G:
+def deserialize_from_str[G: OldGrid](grid_class: type[G], *args: str) -> G:
     """See Grid.from_txt()"""
     return _TextSource(grid_class).load_from_txt(*args)
 
 
-def deserialize_from_txt_file[G: Grid](grid_class: type[G], txt_file_path: Path) -> G:
+def deserialize_from_txt_file[G: OldGrid](grid_class: type[G], txt_file_path: Path) -> G:
     """See Grid.from_txt_file()"""
     with Path(txt_file_path).open("r", encoding="utf-8") as f:
         txt_lines = f.readlines()
     return deserialize_from_str(grid_class, *txt_lines)
 
 
-class _TextSource[G: Grid]:
+class _TextSource[G: OldGrid]:
     """Class for handling text sources.
 
     Text sources are only intended for test purposes so that a grid can quickly be designed from a text file.

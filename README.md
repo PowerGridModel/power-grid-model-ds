@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # Power Grid Model Data Science (DS)
 
-The Power Grid Model DS project extends the capabilities of the `power-grid-model` calculation core with a modelling and simulation interface. This is aimed at building data science software applications related to or using the power-grid-model project. It defines a `Grid` dataclass which manages the consistency of the complete network.
+The Power Grid Model DS project extends the capabilities of the `power-grid-model` calculation core with a modelling and simulation interface. This is aimed at building data science software applications related to or using the power-grid-model project. It defines a `OldGrid` dataclass which manages the consistency of the complete network.
 
 Some highlighted features:
 

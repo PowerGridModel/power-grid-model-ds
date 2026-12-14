@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 from power_grid_model import AttributeType, ComponentType, DatasetType, initialize_array
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.dtypes.typing import NDArray3
 from power_grid_model_ds.arrays import LineArray, SourceArray
 from power_grid_model_ds.generators import RadialGridGenerator
@@ -26,13 +26,13 @@ class ThreePhaseCoordinatedLineArray(LineArray):
 
 
 @dataclass
-class ThreePhaseCoordinatedGrid(Grid):
+class ThreePhaseCoordinatedGrid(OldGrid):
     node: CoordinatedNodeArray
     line: ThreePhaseCoordinatedLineArray
 
 
-def get_radial_grid() -> Grid:
-    grid = RadialGridGenerator(Grid).run()
+def get_radial_grid() -> OldGrid:
+    grid = RadialGridGenerator(OldGrid).run()
     grid.set_feeder_ids()
     return grid
 
@@ -54,8 +54,8 @@ def get_coordinated_three_phase_grid() -> ThreePhaseCoordinatedGrid:
     return grid
 
 
-def get_grid_with_links() -> Grid:
-    return Grid.from_txt("S1 2 transformer", "2 3 link", "3 4")
+def get_grid_with_links() -> OldGrid:
+    return OldGrid.from_txt("S1 2 transformer", "2 3 link", "3 4")
 
 
 def visualize_grid():
@@ -75,7 +75,7 @@ def visualize_grid_with_links():
 
 
 def visualize_grid_with_all_types():
-    grid = Grid.from_txt(
+    grid = OldGrid.from_txt(
         "1 2 12",
         "2 3 link,23",
         "3 4 transformer,34",
@@ -86,7 +86,7 @@ def visualize_grid_with_all_types():
 
 
 def visualize_grid_with_all_open_types():
-    grid = Grid.from_txt(
+    grid = OldGrid.from_txt(
         "1 2 12,open",
         "2 3 link,23,open",
         "3 4 transformer,34,open",

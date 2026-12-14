@@ -19,7 +19,7 @@ from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds.arrays import Branch3Array, BranchArray, NodeArray
 
 if TYPE_CHECKING:
-    from power_grid_model_ds._core.model.grids.base import Grid
+    from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
 @dataclass
@@ -120,7 +120,7 @@ class GraphContainer:
                 graph.delete_branch(from_ext_node_id=from_node, to_ext_node_id=to_node)
 
     @classmethod
-    def from_arrays(cls, arrays: "Grid") -> "GraphContainer":
+    def from_arrays(cls, arrays: "OldGrid") -> "GraphContainer":
         """Build from arrays. DEPRECATED: Use .from_grid instead."""
         warnings.warn(
             f"{cls.__name__}.from_arrays is deprecated and will be removed in a future release. "
@@ -131,7 +131,7 @@ class GraphContainer:
         return cls.from_grid(arrays)
 
     @classmethod
-    def from_grid(cls, grid: "Grid") -> "GraphContainer":
+    def from_grid(cls, grid: "OldGrid") -> "GraphContainer":
         """Build from grid"""
         cls._validate_branches(arrays=grid)
 
@@ -144,7 +144,7 @@ class GraphContainer:
         return new_container
 
     @staticmethod
-    def _validate_branches(arrays: "Grid") -> None:
+    def _validate_branches(arrays: "OldGrid") -> None:
         for array in arrays.branch_arrays:
             if any(~np.isin(array.from_node, arrays.node.id)):
                 raise RecordDoesNotExist(f"Found invalid .from_node values in {array.__class__.__name__}")

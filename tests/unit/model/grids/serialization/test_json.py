@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 from power_grid_model import DatasetType
 from power_grid_model.utils import json_serialize_to_file
 
-from power_grid_model_ds import Grid, PowerGridModelInterface
+from power_grid_model_ds import OldGrid, PowerGridModelInterface
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.containers.helpers import container_equal
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
@@ -40,7 +40,7 @@ class ExtendedLineArray(LineArray):
 
 
 @dataclass
-class ExtendedGrid(Grid):
+class ExtendedGrid(OldGrid):
     """Test grid with extended arrays"""
 
     node: ExtendedNodeArray
@@ -58,7 +58,7 @@ class CustomClass:
 
 
 @dataclass
-class GridWithCustomClass(Grid):
+class GridWithCustomClass(OldGrid):
     """Grid with a custom class attribute (by default not serializable)"""
 
     custom_class: CustomClass = field(default_factory=CustomClass)
@@ -76,7 +76,7 @@ class CustomClassEncoder(json.JSONEncoder):
 @pytest.fixture
 def basic_grid():
     """Basic grid fixture"""
-    return Grid.from_txt("1 2", "2 3", "S10 1")
+    return OldGrid.from_txt("1 2", "2 3", "S10 1")
 
 
 @pytest.fixture
@@ -120,17 +120,17 @@ class TestSerializationRoundtrips:
         - Empty grid
         """
         path = tmp_path / "grid.json"
-        grid: Grid = request.getfixturevalue(grid_fixture)
+        grid: OldGrid = request.getfixturevalue(grid_fixture)
 
         grid.serialize(path)
-        loaded_grid = Grid.deserialize(path)
+        loaded_grid = OldGrid.deserialize(path)
         assert loaded_grid == grid
 
     @pytest.mark.parametrize("grid_fixture", ["basic_grid", "grid"])
     def test_pgm_roundtrip(self, request, grid_fixture: str, tmp_path: Path):
         """Test roundtrip serialization for PGM-compatible grid"""
         # Grid
-        grid: Grid = request.getfixturevalue(grid_fixture)
+        grid: OldGrid = request.getfixturevalue(grid_fixture)
 
         # Replace nan values with dummy value. Otherwise PGM's json_serialize_to_file will remove these columns.
         grid.node.u_rated = 42
@@ -146,7 +146,7 @@ class TestSerializationRoundtrips:
         path = tmp_path / "input.json"
         json_serialize_to_file(path, input_data, dataset_type=DatasetType.input)
 
-        loaded_grid = Grid.deserialize(path)
+        loaded_grid = OldGrid.deserialize(path)
 
         loaded_input_data = PowerGridModelInterface(loaded_grid).create_input_from_grid()
 
@@ -156,7 +156,7 @@ class TestSerializationRoundtrips:
 
             assert array_equal_with_nan(original_array, loaded_array), f"Array '{array_name}' does not match"
 
-    def test_nan_serializes_as_json_null(self, basic_grid: Grid, tmp_path: Path):
+    def test_nan_serializes_as_json_null(self, basic_grid: OldGrid, tmp_path: Path):
         basic_grid.node.u_rated[0] = np.nan
 
         path = basic_grid.serialize(tmp_path / "grid.json")
@@ -171,7 +171,7 @@ class TestSerializationRoundtrips:
     def test_deserialize_legacy_nan_json(self):
         path = Path(__file__).parent / "data" / "legacy_nan.json"
 
-        grid = Grid.deserialize(path)
+        grid = OldGrid.deserialize(path)
 
         assert np.isnan(grid.node.u_rated[0])
 
@@ -179,7 +179,7 @@ class TestSerializationRoundtrips:
 class TestSerializationMetadata:
     """Test serialization metadata and backward-compatible loading."""
 
-    def test_serializes_grid_metadata(self, basic_grid: Grid, tmp_path: Path):
+    def test_serializes_grid_metadata(self, basic_grid: OldGrid, tmp_path: Path):
         path = basic_grid.serialize(tmp_path / "grid.json")
         with path.open(encoding="utf-8") as file:
             file_data = json.load(file)
@@ -200,7 +200,7 @@ class TestSerializationMetadata:
             "data": {"node": [{"id": 1, "u_rated": 10000}]},
         }
 
-        grid = Grid.from_json_string(json.dumps(data))
+        grid = OldGrid.from_json_string(json.dumps(data))
 
         assert grid.node.id.tolist() == [1]
 
@@ -209,20 +209,20 @@ class TestSerializationMetadata:
         data: dict[str, object] = {"version": version, "type": "grid", "data": {}}
 
         with pytest.raises(ValueError, match="Unsupported serialization version"):
-            Grid.from_json_string(json.dumps(data))
+            OldGrid.from_json_string(json.dumps(data))
 
     @pytest.mark.parametrize("serialization_type", ["output", None])
     def test_rejects_unsupported_type(self, serialization_type: str | None):
         data: dict[str, object] = {"version": "1.0", "type": serialization_type, "data": {}}
 
         with pytest.raises(ValueError, match="Unsupported serialization type"):
-            Grid.from_json_string(json.dumps(data))
+            OldGrid.from_json_string(json.dumps(data))
 
 
 class TestCrossTypeCompatibility:
     """Test cross-type loading and compatibility"""
 
-    def test_basic_to_extended_loading(self, basic_grid: Grid, tmp_path: Path):
+    def test_basic_to_extended_loading(self, basic_grid: OldGrid, tmp_path: Path):
         """Test loading basic grid into extended type"""
         path = tmp_path / "basic.json"
 
@@ -239,7 +239,7 @@ class TestCrossTypeCompatibility:
 
         # Save extended grid
         extended_grid.serialize(path)
-        loaded_grid = Grid.deserialize(path)
+        loaded_grid = OldGrid.deserialize(path)
 
         # Core data should transfer
         assert container_equal(loaded_grid, extended_grid, ignore_extras=True, fields_to_ignore=["graphs"])
@@ -263,7 +263,7 @@ class TestExtensionHandling:
 
         # Create a grid with custom arrays
         @dataclass
-        class GridWithCustomArray(Grid):
+        class GridWithCustomArray(OldGrid):
             custom_metadata: CustomMetadataArray
 
         # Create test grid with custom data
@@ -323,7 +323,7 @@ class TestDeserialize:
         with Path(path).open("w", encoding="utf-8") as f:
             json.dump({"data": data}, f)
 
-        grid = Grid.deserialize(path)
+        grid = OldGrid.deserialize(path)
         assert grid.node.size == 2
 
         assert grid.node.id.tolist() == [1, 2]
@@ -359,7 +359,7 @@ class TestDeserialize:
         with Path(path).open("w", encoding="utf-8") as f:
             json.dump({"data": incompatible_data}, f)
 
-        grid = Grid.deserialize(path)
+        grid = OldGrid.deserialize(path)
         assert not hasattr(grid, "unexpected_field")
 
     def test_missing_defaulted_array_field(self, tmp_path: Path):
@@ -374,7 +374,7 @@ class TestDeserialize:
         with Path(path).open("w", encoding="utf-8") as f:
             json.dump({"data": missing_array_data}, f)
 
-        Grid.deserialize(path)
+        OldGrid.deserialize(path)
 
     def test_missing_required_array_field(self, tmp_path: Path):
         path = tmp_path / "missing_array.json"
@@ -389,7 +389,7 @@ class TestDeserialize:
             json.dump({"data": missing_array_data}, f)
 
         with pytest.raises(ValueError, match=re.escape("Missing required columns: {'u_rated'}")):
-            Grid.deserialize(path)
+            OldGrid.deserialize(path)
 
     def test_some_records_miss_data(self, tmp_path):
         path = tmp_path / "incomplete_array.json"
@@ -405,16 +405,16 @@ class TestDeserialize:
             match=r"Some records in column '(id|u_rated)' have missing values. "
             "For defaulted columns, either provide all values or none.",
         ):
-            Grid.deserialize(path)
+            OldGrid.deserialize(path)
 
 
 class TestJsonStringRoundtrips:
     """Test serialize/deserialize with mode="json_string"."""
 
-    def test_basic_grid_json_string_roundtrip(self, basic_grid: Grid):
+    def test_basic_grid_json_string_roundtrip(self, basic_grid: OldGrid):
         s = basic_grid.serialize(mode="json_string")
         assert isinstance(s, str)
-        restored = Grid.from_json_string(s)
+        restored = OldGrid.from_json_string(s)
         assert restored == basic_grid
 
     def test_extended_grid_json_string_roundtrip(self, extended_grid: ExtendedGrid):
@@ -422,21 +422,21 @@ class TestJsonStringRoundtrips:
         restored = ExtendedGrid.from_json_string(s)
         assert restored == extended_grid
 
-    def test_json_string_matches_json_file(self, basic_grid: Grid, tmp_path: Path):
+    def test_json_string_matches_json_file(self, basic_grid: OldGrid, tmp_path: Path):
         s = basic_grid.serialize(mode="json_string")
         path = basic_grid.serialize(tmp_path / "grid.json")
         with path.open() as f:
             assert json.loads(s) == json.load(f)
 
-    def test_json_string_kwargs_forwarded(self, basic_grid: Grid):
+    def test_json_string_kwargs_forwarded(self, basic_grid: OldGrid):
         s = basic_grid.serialize(mode="json_string", indent=2)
         assert "\n" in s
 
-    def test_cross_type_json_string_loading(self, basic_grid: Grid):
+    def test_cross_type_json_string_loading(self, basic_grid: OldGrid):
         s = basic_grid.serialize(mode="json_string")
         restored = ExtendedGrid.from_json_string(s)
         assert isinstance(restored, ExtendedGrid)
 
-    def test_serialize_invalid_mode(self, basic_grid: Grid):
+    def test_serialize_invalid_mode(self, basic_grid: OldGrid):
         with pytest.raises(ValueError, match="Invalid mode"):
             basic_grid.serialize(mode="xml")  # type: ignore[call-overload]

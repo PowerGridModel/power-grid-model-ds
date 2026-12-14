@@ -13,7 +13,7 @@ import pytest
 from power_grid_model_ds._core.model.arrays.base.errors import RecordDoesNotExist
 from power_grid_model_ds._core.model.containers._id_tracker import IdTracker
 from power_grid_model_ds._core.model.containers.base import FancyArrayContainer
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import (
     IdArray,
     LineArray,
@@ -39,7 +39,7 @@ class _FourArraysContainer(_TwoArraysContainer):
 
 
 def test_deepcopy():
-    container = Grid.empty()
+    container = OldGrid.empty()
     container.node = NodeArray.zeros(1)
     container.line = LineArray.zeros(1)
     container.transformer = TransformerArray.zeros(1)
@@ -123,7 +123,7 @@ def test_search_for_id_no_arrays():
 
 
 def test_search_for_id_match_in_two_arrays():
-    container = Grid.empty()
+    container = OldGrid.empty()
     container.node = NodeArray.zeros(1)
     container.node.id = 42
 
@@ -137,7 +137,7 @@ def test_search_for_id_match_in_two_arrays():
 
 
 def test_search_for_id_no_match_in_two_arrays():
-    container = Grid.empty()
+    container = OldGrid.empty()
     container.node = NodeArray.zeros(1)
     container.node.id = 41
 
@@ -150,7 +150,7 @@ def test_search_for_id_no_match_in_two_arrays():
 
 def test_append_with_overlapping_ids():
     """Test that appending arrays with overlapping IDs raises an error."""
-    grid = Grid.empty()
+    grid = OldGrid.empty()
 
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
@@ -168,7 +168,7 @@ def test_append_with_overlapping_ids():
 
 def test_append_with_non_overlapping_ids():
     """Test that appending arrays with non-overlapping IDs works correctly."""
-    grid = Grid.empty()
+    grid = OldGrid.empty()
 
     # Create first array with IDs [1, 2, 3]
     nodes_1 = NodeArray.zeros(3)
@@ -189,7 +189,7 @@ def test_append_with_non_overlapping_ids():
 
 
 def test_rebuild_ids():
-    grid = Grid.from_txt("1 2 20", "2 3 21", "10 11 22")
+    grid = OldGrid.from_txt("1 2 20", "2 3 21", "10 11 22")
     expected_ids = {1, 2, 3, 10, 11, 20, 21, 22}
     assert grid.ids == expected_ids
     grid._id_tracker = IdTracker()
@@ -199,14 +199,14 @@ def test_rebuild_ids():
 
 
 def test_rebuild_ids_with_duplicates():
-    grid = Grid.from_txt("1 2 12")
+    grid = OldGrid.from_txt("1 2 12")
     grid.node.id = [1, 12]  # Duplicate IDs within different arrays same array
     with pytest.raises(ValueError, match=re.escape("Duplicate ids found between arrays (LineArray)")):
         grid.rebuild_ids()
 
 
 def test_ids():
-    grid = Grid.from_txt("1 2 20", "2 3 21", "10 11 22")
+    grid = OldGrid.from_txt("1 2 20", "2 3 21", "10 11 22")
     assert grid.ids == {1, 2, 3, 10, 11, 20, 21, 22}
 
 
@@ -216,7 +216,7 @@ def test_max_id_empty_container():
 
 
 def test_max_id_after_append_with_explicit_ids():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(3)
     nodes.id = [1, 2, 5]
     grid.append(nodes)
@@ -224,7 +224,7 @@ def test_max_id_after_append_with_explicit_ids():
 
 
 def test_max_id_after_append_with_lower_ids():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(2)
     nodes.id = [10, 20]
     grid.append(nodes)
@@ -239,7 +239,7 @@ def test_max_id_after_append_with_lower_ids():
 
 
 def test_max_id_after_append_with_higher_ids():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(2)
     nodes.id = [1, 2]
     grid.append(nodes)
@@ -252,7 +252,7 @@ def test_max_id_after_append_with_higher_ids():
 
 
 def test_max_id_after_attach_ids():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(3)
     grid.append(nodes)  # empty ids -> attach_ids
     assert set(grid.node.id.tolist()) == {1, 2, 3}
@@ -265,7 +265,7 @@ def test_max_id_after_attach_ids():
 
 
 def test_max_id_attach_ids_directly():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(2)
     grid.attach_ids(nodes)
     assert nodes.id.tolist() == [1, 2]
@@ -274,7 +274,7 @@ def test_max_id_attach_ids_directly():
 
 
 def test_max_id_after_rebuild_ids_decreases():
-    grid = Grid.from_txt("1 2 20", "2 3 21", "10 11 22")
+    grid = OldGrid.from_txt("1 2 20", "2 3 21", "10 11 22")
     assert grid.max_id == 22
 
     grid.node = grid.node.exclude(id=11)
@@ -286,7 +286,7 @@ def test_max_id_after_rebuild_ids_decreases():
 
 
 def test_max_id_after_rebuild_ids_empty():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     grid._id_tracker = IdTracker({99})
     grid.rebuild_ids()
     assert grid.ids == set()
@@ -294,7 +294,7 @@ def test_max_id_after_rebuild_ids_empty():
 
 
 def test_max_id_after_delete_via_grid_api():
-    grid = Grid.from_txt("1 2 20", "2 3 21", "10 11 22")
+    grid = OldGrid.from_txt("1 2 20", "2 3 21", "10 11 22")
     assert grid.max_id == 22
 
     branch = grid.line.get(id=22)
@@ -304,7 +304,7 @@ def test_max_id_after_delete_via_grid_api():
 
 
 def test_max_id_deepcopy():
-    grid = Grid.from_txt("1 2 20", "2 3 21")
+    grid = OldGrid.from_txt("1 2 20", "2 3 21")
     copied = deepcopy(grid)
     assert copied.ids == grid.ids
     assert copied.max_id == grid.max_id

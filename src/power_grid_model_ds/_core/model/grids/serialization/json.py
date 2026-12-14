@@ -17,7 +17,7 @@ from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 
 if TYPE_CHECKING:
     # Import only for type checking to avoid circular imports at runtime
-    from power_grid_model_ds._core.model.grids.base import Grid
+    from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
 _logger = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ _GRID_SERIALIZATION_TYPE = "grid"
 _SUPPORTED_SERIALIZATION_TYPES = {_GRID_SERIALIZATION_TYPE, DatasetType.input.value}
 
 
-def serialize_to_json[G: Grid](grid: G, path: Path, strict: bool = True, **kwargs) -> Path:
+def serialize_to_json[G: OldGrid](grid: G, path: Path, strict: bool = True, **kwargs) -> Path:
     """Save a Grid object to JSON format using power-grid-model serialization with extensions support.
 
     Args:
@@ -46,7 +46,7 @@ def serialize_to_json[G: Grid](grid: G, path: Path, strict: bool = True, **kwarg
     return path
 
 
-def serialize_to_dict[G: Grid](grid: G, strict: bool = True, **kwargs) -> dict:
+def serialize_to_dict[G: OldGrid](grid: G, strict: bool = True, **kwargs) -> dict:
     """Serialize a Grid object to a Python dict.
 
     Args:
@@ -78,7 +78,7 @@ def serialize_to_dict[G: Grid](grid: G, strict: bool = True, **kwargs) -> dict:
     }
 
 
-def deserialize_from_json[G: Grid](path: Path, target_grid_class: type[G]) -> G:
+def deserialize_from_json[G: OldGrid](path: Path, target_grid_class: type[G]) -> G:
     """Load a Grid object from JSON format with cross-type loading support.
 
     Args:
@@ -86,14 +86,14 @@ def deserialize_from_json[G: Grid](path: Path, target_grid_class: type[G]) -> G:
         target_grid_class: Grid class to load into.
 
     Returns:
-        Grid: The deserialized Grid object of the specified target class
+        OldGrid: The deserialized Grid object of the specified target class
     """
     with path.open(encoding="utf-8") as f:
         json_data = json.load(f)
     return deserialize_from_dict(data=json_data, target_grid_class=target_grid_class)
 
 
-def deserialize_from_dict[G: Grid](data: dict, target_grid_class: type[G]) -> G:
+def deserialize_from_dict[G: OldGrid](data: dict, target_grid_class: type[G]) -> G:
     """Load a Grid object from a Python dict.
 
     Args:
@@ -101,7 +101,7 @@ def deserialize_from_dict[G: Grid](data: dict, target_grid_class: type[G]) -> G:
         target_grid_class: Grid class to load into.
 
     Returns:
-        Grid: The deserialized Grid object of the specified target class
+        OldGrid: The deserialized Grid object of the specified target class
     """
     _validate_serialization_metadata(data)
 
@@ -112,7 +112,7 @@ def deserialize_from_dict[G: Grid](data: dict, target_grid_class: type[G]) -> G:
     return grid
 
 
-def serialize_to_json_string[G: Grid](grid: G, strict: bool = True, **kwargs) -> str:
+def serialize_to_json_string[G: OldGrid](grid: G, strict: bool = True, **kwargs) -> str:
     """Serialize a Grid to a JSON string (in memory, no file I/O).
 
     Args:
@@ -126,19 +126,19 @@ def serialize_to_json_string[G: Grid](grid: G, strict: bool = True, **kwargs) ->
     return json.dumps(data, **kwargs)
 
 
-def deserialize_from_json_string[G: Grid](json_string: str, target_grid_class: type[G]) -> G:
+def deserialize_from_json_string[G: OldGrid](json_string: str, target_grid_class: type[G]) -> G:
     """Load a Grid from a JSON string.
 
     Args:
         json_string: A JSON string as produced by ``serialize_to_json_string``.
         target_grid_class: Grid class to load into.
     Returns:
-        Grid: The deserialized Grid object.
+        OldGrid: The deserialized Grid object.
     """
     return deserialize_from_dict(data=json.loads(json_string), target_grid_class=target_grid_class)
 
 
-def _restore_grid_values[G: Grid](grid: G, json_data: dict) -> None:
+def _restore_grid_values[G: OldGrid](grid: G, json_data: dict) -> None:
     """Restore arrays to the grid."""
     for attr_name, attr_values in json_data.items():
         if not hasattr(grid, attr_name):

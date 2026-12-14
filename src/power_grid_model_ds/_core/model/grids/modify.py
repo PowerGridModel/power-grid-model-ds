@@ -17,21 +17,21 @@ from power_grid_model_ds.arrays import (
 
 
 if TYPE_CHECKING:
-    from .base import Grid
-    from power_grid_model_ds.grid import BaseGrid
+    from .base import OldGrid
+    from power_grid_model_ds.grid import Grid
 
 
 _logger = logging.getLogger(__name__)
 
 
-def add_array_to_grid(grid: "Grid", array: FancyArray, check_max_id: bool = True) -> None:
+def add_array_to_grid(grid: "OldGrid", array: FancyArray, check_max_id: bool = True) -> None:
     """See Grid.append()"""
     grid._append(array, check_max_id=check_max_id)  # noqa # pylint: disable=protected-access
     # pylint: disable=protected-access
     grid.graphs._append(array)  # noqa: SLF001
 
 
-def make_active(grid: "Grid", branch: BranchArray) -> None:
+def make_active(grid: "OldGrid", branch: BranchArray) -> None:
     """See Grid.make_active()"""
     array_field = grid.find_array_field(branch.__class__)
     array_attr = getattr(grid, array_field.name)
@@ -65,7 +65,7 @@ def make_inactive(grid, branch: BranchArray, at_to_side: bool = True) -> None:
     _logger.debug("deactivated branch %s", branch.id.tolist())
 
 
-def delete_node(grid: "Grid", node: NodeArray) -> None:
+def delete_node(grid: "OldGrid", node: NodeArray) -> None:
     """See Grid.delete_node()"""
     grid.node = grid.node.exclude(id=node.id)
 
@@ -110,7 +110,7 @@ def delete_node(grid: "Grid", node: NodeArray) -> None:
     _logger.debug("deleted node %s", node.id.tolist())
 
 
-def delete_branch(grid: "Grid", branch: BranchArray) -> None:
+def delete_branch(grid: "OldGrid", branch: BranchArray) -> None:
     """See Grid.delete_branch()"""
     _delete_branch_array(branch=branch, grid=grid)
     grid.graphs.delete_branch(branch=branch)
@@ -120,7 +120,7 @@ def delete_branch(grid: "Grid", branch: BranchArray) -> None:
     )
 
 
-def delete_branch3(grid: "Grid", branch: Branch3Array) -> None:
+def delete_branch3(grid: "OldGrid", branch: Branch3Array) -> None:
     """See Grid.delete_branch3()"""
     _delete_branch_array(branch=branch, grid=grid)
     grid.graphs.delete_branch3(branch=branch)
@@ -128,7 +128,7 @@ def delete_branch3(grid: "Grid", branch: Branch3Array) -> None:
     _logger.debug("deleted branch3 %s", branch.id.tolist())
 
 
-def _delete_branch_array(branch: BranchArray | Branch3Array, grid: "Grid"):
+def _delete_branch_array(branch: BranchArray | Branch3Array, grid: "OldGrid"):
     # Delete a branch or branch3 array from the grid.
     array_field = grid.find_array_field(branch.__class__)
     array_attr = getattr(grid, array_field.name)
@@ -141,7 +141,7 @@ def _delete_branch_array(branch: BranchArray | Branch3Array, grid: "Grid"):
     grid.transformer_tap_regulator = grid.transformer_tap_regulator.exclude(regulated_object=branch.id)
 
 
-def delete_appliance(grid: "Grid", appliance: ApplianceArray) -> None:
+def delete_appliance(grid: "OldGrid", appliance: ApplianceArray) -> None:
     """See Grid.delete_appliance()"""
     # Delete a branch or branch3 array from the grid.
     array_field = grid.find_array_field(appliance.__class__)
@@ -157,7 +157,7 @@ def delete_appliance(grid: "Grid", appliance: ApplianceArray) -> None:
 
 
 def resolve_array_input(
-    grid: "BaseGrid", args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
+    grid: "Grid", args: tuple[FancyArray, ...], named_arrays: dict[str, FancyArray]
 ) -> tuple[str, FancyArray]:
     """Resolve the input array, either passed positionally or by field name,
     ensuring it matches a declared array type."""

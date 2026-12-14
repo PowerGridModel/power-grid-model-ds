@@ -6,28 +6,28 @@ from copy import deepcopy
 
 import pytest
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds.arrays import SourceArray
 from tests.fixtures.arrays import DefaultedCustomNodeArray
 from tests.fixtures.grid_classes import ExtendedGrid, UserDefinedArray
 
 
 @pytest.fixture
-def grid1() -> Grid:
+def grid1() -> OldGrid:
     """Build a basic grid to test merging"""
-    return Grid.from_txt("S1 2", "S1 3 link", "3 14 transformer")
+    return OldGrid.from_txt("S1 2", "S1 3 link", "3 14 transformer")
 
 
 @pytest.fixture
-def grid2() -> Grid:
+def grid2() -> OldGrid:
     """Build a basic grid to merge into the first grid"""
-    return Grid.from_txt("S1 2", "S1 13 link", "13 14 transformer")
+    return OldGrid.from_txt("S1 2", "S1 13 link", "13 14 transformer")
 
 
 class TestMergeGrids:
     def test_merge_grid(self):
-        grid1 = Grid.from_txt("S1 2", "S1 3 link", "3 4 transformer")
-        grid2 = Grid.from_txt("S11 12", "S11 13 link", "13 14 transformer")
+        grid1 = OldGrid.from_txt("S1 2", "S1 3 link", "3 4 transformer")
+        grid2 = OldGrid.from_txt("S11 12", "S11 13 link", "13 14 transformer")
 
         offset = grid1.merge(grid2, mode="keep_ids")
 
@@ -37,8 +37,8 @@ class TestMergeGrids:
             "Merged node ids should be equal to those of grid1 and grid2 combined"
         )
 
-    def test_merge_grid_with_some_identical_node_ids(self, grid2: Grid):
-        grid1 = Grid.from_txt("S1 2", "S1 3 link", "3 4 transformer")
+    def test_merge_grid_with_some_identical_node_ids(self, grid2: OldGrid):
+        grid1 = OldGrid.from_txt("S1 2", "S1 3 link", "3 4 transformer")
         source = SourceArray(id=[501], node=[1], status=[1], u_ref=[0.0])
         grid1.append(source)
         grid2.append(source)
@@ -59,20 +59,20 @@ class TestMergeGrids:
         # Verify nodes in grid.source:
         assert grid1.source.node.tolist() == [1, 502]
 
-    def test_merge_grid_with_some_identical_lines(self, grid1: Grid, grid2: Grid):
+    def test_merge_grid_with_some_identical_lines(self, grid1: OldGrid, grid2: OldGrid):
         # Now both grids have 14 as highest node id, so both will have branch ids 15, 16 and 17:
         offset = grid1.merge(grid2, mode="recalculate_ids")
         assert offset == 17
         grid1.check_ids()
 
-    def test_merge_grid_with_some_identical_lines_failing(self, grid1: Grid, grid2: Grid):
+    def test_merge_grid_with_some_identical_lines_failing(self, grid1: OldGrid, grid2: OldGrid):
         with pytest.raises(
             ValueError,
             match=re.escape("Asset ids are not unique after merging! Use mode='recalculate_ids' to avoid this."),
         ):
             grid1.merge(grid2, mode="keep_ids")
 
-    def test_merge_grid_into_a_grid_of_a_different_class(self, grid1: Grid):
+    def test_merge_grid_into_a_grid_of_a_different_class(self, grid1: OldGrid):
         extended_grid = ExtendedGrid.from_txt("S1 2", "S1 13 link", "13 14 transformer")
 
         # Test that merging into a grid another grid with more arrays throws a type error
@@ -85,7 +85,7 @@ class TestMergeGrids:
         with pytest.raises(TypeError):
             extended_grid.merge(grid1, mode="recalculate_ids")  # type: ignore[arg-type]
 
-    def test_merging_with_incorrect_mode(self, grid1: Grid, grid2: Grid):
+    def test_merging_with_incorrect_mode(self, grid1: OldGrid, grid2: OldGrid):
         with pytest.raises(NotImplementedError):
             grid1.merge(grid2, mode="invalid_mode")  # type: ignore[call-overload]
 

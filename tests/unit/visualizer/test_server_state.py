@@ -5,7 +5,7 @@
 import numpy as np
 import pytest
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer import server_state
 
 
@@ -18,7 +18,7 @@ def reset_server_state() -> None:
 def test_server_state():
     assert server_state._state.grid is None
 
-    test_grid_data = Grid.empty()
+    test_grid_data = OldGrid.empty()
     update_data = {"node": np.array([[1, 2], [3, 4]])}
     output_data = {"node": np.array([[5, 6], [7, 8]])}
     server_state.set_app_state(test_grid_data, update_data=update_data, output_data=output_data)

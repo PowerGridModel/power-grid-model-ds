@@ -7,7 +7,7 @@ import re
 import numpy as np
 import pytest
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.arrays.base.errors import RecordDoesNotExist
 from power_grid_model_ds._core.model.containers._id_tracker import IdTracker
 from power_grid_model_ds._core.model.enums.nodes import NodeType
@@ -31,7 +31,7 @@ def test_grid_get_nearest_substation_node_no_substation(basic_grid):
         basic_grid.get_nearest_substation_node(node_id=103)
 
 
-def test_branches(grid: Grid):
+def test_branches(grid: OldGrid):
     nodes = NodeArray.zeros(10)
     grid.append(nodes)
 
@@ -47,12 +47,12 @@ def test_branches(grid: Grid):
 
 class TestGetDownstreamNodes:
     def test_get_downstream_nodes(self):
-        grid = Grid.from_txt("S1 11", "S1 2", "2 3", "3 5", "5 6", "2 4", "4 99", "99 100")
+        grid = OldGrid.from_txt("S1 11", "S1 2", "2 3", "3 5", "5 6", "2 4", "4 99", "99 100")
         downstream_nodes = grid.get_downstream_nodes(node_id=3)
         assert downstream_nodes == [5, 6]
 
     def test_get_downstream_nodes_from_substation_node(self):
-        grid = Grid.from_txt("S1 11", "S1 2", "2 3", "3 5", "5 6", "2 4", "4 99", "99 100")
+        grid = OldGrid.from_txt("S1 11", "S1 2", "2 3", "3 5", "5 6", "2 4", "4 99", "99 100")
         with pytest.raises(NotImplementedError):
             grid.get_downstream_nodes(node_id=1)
 
@@ -95,56 +95,56 @@ def test_component_three_winding_transformer(grid_with_3wt):
 
 
 class TestGetTypedBranches:
-    def test_get_typed_branches_transformer(self, basic_grid: Grid):
+    def test_get_typed_branches_transformer(self, basic_grid: OldGrid):
         grid = basic_grid
 
         transformer = grid.get_typed_branches([301])
         assert isinstance(transformer, TransformerArray)
 
-    def test_get_typed_branches_line(self, basic_grid: Grid):
+    def test_get_typed_branches_line(self, basic_grid: OldGrid):
         grid = basic_grid
 
         line = grid.get_typed_branches([201])
         assert isinstance(line, LineArray)
 
-    def test_get_typed_branches_link(self, basic_grid: Grid):
+    def test_get_typed_branches_link(self, basic_grid: OldGrid):
         grid = basic_grid
 
         link = grid.get_typed_branches([601])
         assert isinstance(link, LinkArray)
 
-    def test_get_typed_branches_no_record(self, basic_grid: Grid):
+    def test_get_typed_branches_no_record(self, basic_grid: OldGrid):
         grid = basic_grid
 
         with pytest.raises(RecordDoesNotExist):
             grid.get_typed_branches([101])  # 101 is a node
 
-    def test_get_typed_branches_no_input(self, basic_grid: Grid):
+    def test_get_typed_branches_no_input(self, basic_grid: OldGrid):
         grid = basic_grid
 
         with pytest.raises(ValueError, match=re.escape("No branch_ids provided.")):
             grid.get_typed_branches([])  # 101 is a node
 
-    def test_get_typed_branches_array_input(self, basic_grid: Grid):
+    def test_get_typed_branches_array_input(self, basic_grid: OldGrid):
         lines = basic_grid.get_typed_branches(np.array([201, 202]))
         assert lines.size == 2
         assert isinstance(lines, LineArray)
 
-    def test_get_typed_branches_no_array_input(self, basic_grid: Grid):
+    def test_get_typed_branches_no_array_input(self, basic_grid: OldGrid):
         with pytest.raises(ValueError, match=re.escape("No branch_ids provided.")):
             basic_grid.get_typed_branches(np.array([]))
 
 
 class TestGridDiff:
     def test_no_differences(self):
-        grid1 = Grid.from_txt("1 2 10", "2 4 11")
-        grid2 = Grid.from_txt("1 2 10", "2 4 11")
+        grid1 = OldGrid.from_txt("1 2 10", "2 4 11")
+        grid2 = OldGrid.from_txt("1 2 10", "2 4 11")
         diff_dict = find_differences_between_grids(grid1, grid2)
         assert not diff_dict
 
     def test_different_line(self):
-        grid1 = Grid.from_txt("1 2 10", "3 2 11")
-        grid2 = Grid.from_txt("1 2 10", "2 3 11")
+        grid1 = OldGrid.from_txt("1 2 10", "3 2 11")
+        grid2 = OldGrid.from_txt("1 2 10", "2 3 11")
         diff_dict = find_differences_between_grids(grid1, grid2)
         assert len(diff_dict) == 1
         assert "line" in diff_dict
@@ -152,8 +152,8 @@ class TestGridDiff:
         assert diff_dict["line"]["grid2"][["from_node", "to_node"]].tolist() == [(2, 3)]
 
     def test_different_node_and_line(self):
-        grid1 = Grid.from_txt("1 2 10", "2 3 11")
-        grid2 = Grid.from_txt("1 2 10", "2 4 11")
+        grid1 = OldGrid.from_txt("1 2 10", "2 3 11")
+        grid2 = OldGrid.from_txt("1 2 10", "2 4 11")
         diff_dict = find_differences_between_grids(grid1, grid2)
         assert len(diff_dict) == 4
         assert "line" in diff_dict
@@ -162,8 +162,8 @@ class TestGridDiff:
         assert "node" in diff_dict
 
     def test_extra_records(self):
-        grid1 = Grid.from_txt("1 2 10", "2 3 11")
-        grid2 = Grid.from_txt("1 2 10", "2 3 11", "3 4 12")
+        grid1 = OldGrid.from_txt("1 2 10", "2 3 11")
+        grid2 = OldGrid.from_txt("1 2 10", "2 3 11", "3 4 12")
 
         diff_dict = find_differences_between_grids(grid1, grid2)
         assert len(diff_dict) == 4
@@ -176,14 +176,14 @@ class TestGridDiff:
         }
 
     def test_different_grid_types(self):
-        grid1 = Grid.from_txt("1 2 10", "2 4 11")
+        grid1 = OldGrid.from_txt("1 2 10", "2 4 11")
         grid2 = ExtendedGrid.from_txt("1 2 10", "2 4 11")
         with pytest.raises(TypeError):
             grid1.diff(grid2)
 
     def test_print_diff(self, capsys):
-        grid1 = Grid.from_txt("1 2 10", "2 3 11")
-        grid2 = Grid.from_txt("1 2 10", "2 4 11")
+        grid1 = OldGrid.from_txt("1 2 10", "2 3 11")
+        grid2 = OldGrid.from_txt("1 2 10", "2 4 11")
         grid1.diff(grid2)
         captured = capsys.readouterr()
         assert "There are differences in 'grid._id_tracker'" in captured.out
@@ -192,8 +192,8 @@ class TestGridDiff:
         assert "There are differences in 'grid.line'" in captured.out
 
     def test_different_order(self, capsys):
-        grid1 = Grid.from_txt("1 2 10", "2 4 11")
-        grid2 = Grid.from_txt("2 4 11", "1 2 10")
+        grid1 = OldGrid.from_txt("1 2 10", "2 4 11")
+        grid2 = OldGrid.from_txt("2 4 11", "1 2 10")
         grid1.diff(grid2)
         captured = capsys.readouterr()
         assert "Grids are identical" in captured.out

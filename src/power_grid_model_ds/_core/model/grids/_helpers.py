@@ -12,13 +12,13 @@ from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
 
 if TYPE_CHECKING:
-    from .base import Grid
+    from .base import OldGrid
 
 
 _logger = logging.getLogger(__name__)
 
 
-def create_grid_from_extended_grid[G: Grid](grid_class: type[G], extended: G) -> G:
+def create_grid_from_extended_grid[G: OldGrid](grid_class: type[G], extended: G) -> G:
     """See Grid.from_extended()"""
     new_grid = grid_class.empty()
 
@@ -35,7 +35,7 @@ def create_grid_from_extended_grid[G: Grid](grid_class: type[G], extended: G) ->
     return new_grid
 
 
-def create_empty_grid[G: Grid](grid_class: type[G], graph_model: type[BaseGraphModel] = RustworkxGraphModel) -> G:
+def create_empty_grid[G: OldGrid](grid_class: type[G], graph_model: type[BaseGraphModel] = RustworkxGraphModel) -> G:
     """See Grid.empty()"""
     empty_fields = grid_class._get_empty_fields()  # noqa # pylint: disable=protected-access
     empty_fields["graphs"] = GraphContainer.empty(graph_model=graph_model)
@@ -43,11 +43,11 @@ def create_empty_grid[G: Grid](grid_class: type[G], graph_model: type[BaseGraphM
 
 
 @overload
-def merge_grids[G: Grid](grid: G, other_grid: G, mode: Literal["recalculate_ids"]) -> int: ...
+def merge_grids[G: OldGrid](grid: G, other_grid: G, mode: Literal["recalculate_ids"]) -> int: ...
 
 
 @overload
-def merge_grids[G: Grid](grid: G, other_grid: G, mode: Literal["keep_ids"]) -> None: ...
+def merge_grids[G: OldGrid](grid: G, other_grid: G, mode: Literal["keep_ids"]) -> None: ...
 
 
 def merge_grids(grid, other_grid, mode: Literal["keep_ids", "recalculate_ids"]):

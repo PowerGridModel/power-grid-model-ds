@@ -13,7 +13,7 @@ from power_grid_model_ds._core.model.graphs.container import GraphContainer, Has
 from power_grid_model_ds._core.model.grids.modify import resolve_array_input
 
 
-class BaseGrid:
+class Grid:
     """Base class for grids whose arrays are declared by subclass annotations."""
 
     _array_types: ClassVar[dict[str, type[FancyArray]]] = {}

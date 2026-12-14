@@ -6,7 +6,7 @@ from typing import Literal
 
 from power_grid_model import ComponentType, MeasuredTerminalType
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer.parsing_utils import (
     append_component_list_parsed_elements,
     map_appliance_to_nodes,
@@ -57,12 +57,12 @@ _BRANCH3_TERMINAL_TYPE = [
 ]
 
 
-def parse_element_data(grid: Grid) -> VizToComponentElements:
+def parse_element_data(grid: OldGrid) -> VizToComponentElements:
     """
     Parse grid element data and organize by node ID as string.
 
     Args:
-        grid (Grid): The power grid model.
+        grid (OldGrid): The power grid model.
     Returns:
         VizToComponentElements: A dict of elements for visualization.
     """

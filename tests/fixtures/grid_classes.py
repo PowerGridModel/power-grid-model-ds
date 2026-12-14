@@ -9,7 +9,7 @@ import numpy as np
 from numpy._typing import NDArray
 
 from power_grid_model_ds import FancyArray
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from tests.fixtures.arrays import CustomLineArray, CustomNodeArray, DefaultedCustomLineArray, DefaultedCustomNodeArray
 
 
@@ -23,8 +23,7 @@ class UserDefinedArray(FancyArray):
     _defaults: ClassVar[dict[str, int]] = {"branch_id": 42, "node_id": 43}
 
 
-@dataclass(repr=False)
-class ExtendedGrid(Grid):
+class ExtendedGrid(OldGrid):
     """ExtendedGrid class for testing purposes."""
 
     node: DefaultedCustomNodeArray
@@ -33,7 +32,6 @@ class ExtendedGrid(Grid):
     extra_value: int = 123
 
 
-@dataclass(repr=False)
-class ExtendedGridNoDefaults(Grid):
+class ExtendedGridNoDefaults(OldGrid):
     node: CustomNodeArray
     line: CustomLineArray

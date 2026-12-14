@@ -10,12 +10,12 @@ from numpy.typing import NDArray
 from power_grid_model import ComponentType
 from power_grid_model.data_types import BatchDataset
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.dtypes.typing import NDArray3
 
 
-def extend_grid_dynamically(base_grid_class: type[Grid], extra_dataset: BatchDataset) -> type[Grid]:
+def extend_grid_dynamically(base_grid_class: type[OldGrid], extra_dataset: BatchDataset) -> type[OldGrid]:
     """Add extra attributes to the grid's component arrays based on the provided dataset,
     and return a new Grid class with the extended schema."""
     grid_annotations = {}
@@ -61,7 +61,7 @@ def _get_class_dict(base_class: type[FancyArray], grid_attr: str, extra_dataset:
     }
 
 
-def dynamic_grid_obj_from_grid(dynamic_grid_class: type[Grid], grid: Grid):
+def dynamic_grid_obj_from_grid(dynamic_grid_class: type[OldGrid], grid: OldGrid):
     """Create new object of dynamic_grid_class type using data from grid object."""
     dynamic_grid_obj = dynamic_grid_class.empty()
 

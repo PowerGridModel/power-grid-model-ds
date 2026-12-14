@@ -11,7 +11,7 @@ from power_grid_model import CalculationMethod, ComponentType, PowerGridModel, i
 from power_grid_model.data_types import Dataset, SingleArray, SingleDataset
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
 class PGMCoreException(Exception):
@@ -29,11 +29,11 @@ class PowerGridModelInterface:
 
     def __init__(
         self,
-        grid: Grid | None = None,
+        grid: OldGrid | None = None,
         input_data: SingleDataset | None = None,
         system_frequency: float = 50.0,
     ):
-        self.grid = grid or Grid.empty()
+        self.grid = grid or OldGrid()
         self.system_frequency = system_frequency
 
         self._input_data: SingleDataset = input_data or {}
@@ -64,7 +64,7 @@ class PowerGridModelInterface:
                 self._input_data[array_name] = pgm_array
         return self._input_data
 
-    def create_grid_from_input_data(self, check_ids: bool = True) -> Grid:
+    def create_grid_from_input_data(self, check_ids: bool = True) -> OldGrid:
         """
         Create Grid object from PowerGridModel input.
         Note that for some arrays, not all fields are available in the PowerGridModel input.

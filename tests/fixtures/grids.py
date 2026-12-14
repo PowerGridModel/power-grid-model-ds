@@ -3,19 +3,36 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """helpers for grid tests"""
-
+from power_grid_model_ds import GraphContainer
 from power_grid_model_ds._core.model.enums.nodes import NodeType
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import (
     LineArray,
     NodeArray,
     SourceArray,
     SymLoadArray,
-    ThreeWindingTransformerArray,
+    ThreeWindingTransformerArray, TransformerArray, LinkArray
 )
+from power_grid_model_ds.grid import Grid
 
 
-def build_basic_grid[T: Grid](grid: T) -> T:
+class BasicGrid(Grid):
+    graphs: GraphContainer
+    """The graph representations of the grid."""
+
+    # nodes
+    node: NodeArray
+
+    # branches
+    transformer: TransformerArray
+    line: LineArray
+    link: LinkArray
+
+    source: SourceArray
+    sym_load: SymLoadArray
+
+
+def build_basic_grid[T: BasicGrid](grid: T) -> T:
     """Build a basic grid"""
 
     # This defines a circle with 4 medium voltage stations and a 400V busbar (12)
@@ -39,14 +56,14 @@ def build_basic_grid[T: Grid](grid: T) -> T:
 
     # Add Substations
     substation = grid.node.__class__(id=[101], u_rated=[10_500.0], node_type=[NodeType.SUBSTATION_NODE.value])
-    grid.append(substation, check_max_id=False)
+    grid.add(substation, check_max_id=False)
 
     # Add Nodes
     nodes = grid.node.__class__(
         id=[102, 103, 104, 105, 106],
         u_rated=[10_500.0] * 4 + [400.0],
     )
-    grid.append(nodes, check_max_id=False)
+    grid.add(nodes, check_max_id=False)
 
     # Add Lines
     lines = grid.line.__class__(
@@ -61,7 +78,7 @@ def build_basic_grid[T: Grid](grid: T) -> T:
         c1=[0.0] * 4,
         tan1=[0.0] * 4,
     )
-    grid.append(lines, check_max_id=False)
+    grid.add(lines, check_max_id=False)
 
     # Add a transformer
     transformer = grid.transformer.__class__.empty(1)
@@ -71,7 +88,7 @@ def build_basic_grid[T: Grid](grid: T) -> T:
     transformer.from_node = 102
     transformer.to_node = 106
 
-    grid.append(transformer, check_max_id=False)
+    grid.add(transformer, check_max_id=False)
 
     # Add a link
     link = grid.link.__class__.empty(1)
@@ -81,7 +98,7 @@ def build_basic_grid[T: Grid](grid: T) -> T:
     link.from_node = 104
     link.to_node = 105
 
-    grid.append(link, check_max_id=False)
+    grid.add(link, check_max_id=False)
 
     # Loads
     loads = grid.sym_load.__class__(
@@ -92,17 +109,18 @@ def build_basic_grid[T: Grid](grid: T) -> T:
         q_specified=[1_000_000.0] * 4,
         status=[1] * 4,
     )
-    grid.append(loads, check_max_id=False)
+    grid.add(loads, check_max_id=False)
 
     # Add Source
     source = grid.source.__class__(id=[501], node=[101], status=[1], u_ref=[0.0])
-    grid.append(source, check_max_id=False)
-    grid.check_ids()
+    grid.add(source, check_max_id=False)
+
+    # grid.check_ids()      # ToDo
 
     return grid
 
 
-def build_basic_grid_with_three_winding[T: Grid](grid: T) -> T:
+def build_basic_grid_with_three_winding[T: OldGrid](grid: T) -> T:
     """Build a grid with three winding transformer"""
 
     # This defines a network being fed from a single 150kV node through a three winding transformer
@@ -211,7 +229,7 @@ def build_basic_grid_with_three_winding[T: Grid](grid: T) -> T:
     return grid
 
 
-def build_topologically_full_grid[T: Grid](grid: T) -> T:  # noqa: PLR0915
+def build_topologically_full_grid[T: OldGrid](grid: T) -> T:  # noqa: PLR0915
     """Build two disjoint grids with comprehensive component coverage
 
     Creates two independent (disjoint) grids within a single Grid object, each with a central

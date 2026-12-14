@@ -16,10 +16,10 @@ from power_grid_model_ds.arrays import (
 )
 
 if TYPE_CHECKING:
-    from .base import Grid
+    from .base import OldGrid
 
 
-def reverse_branches(grid: "Grid", branches: BranchArray) -> None:
+def reverse_branches(grid: "OldGrid", branches: BranchArray) -> None:
     """See Grid.reverse_branches()"""
     if not branches.size:
         return
@@ -44,14 +44,14 @@ def reverse_branches(grid: "Grid", branches: BranchArray) -> None:
     )
 
 
-def set_branch_orientations(grid: "Grid") -> BranchArray:
+def set_branch_orientations(grid: "OldGrid") -> BranchArray:
     """See grid.set_branch_orientations()."""
     reversed_branches = get_reversed_branches(grid)
     grid.reverse_branches(reversed_branches)
     return reversed_branches
 
 
-def get_reversed_branches(grid: "Grid") -> BranchArray:
+def get_reversed_branches(grid: "OldGrid") -> BranchArray:
     """See grid.get_reversed_branches()."""
     reverse_branch_ids = []
     branches = grid.branches
@@ -64,7 +64,7 @@ def get_reversed_branches(grid: "Grid") -> BranchArray:
     return grid.branches.filter(reverse_branch_ids)
 
 
-def _get_reverted_branches_for_source(grid: "Grid", source: SourceArray, branches: BranchArray) -> list[int]:
+def _get_reverted_branches_for_source(grid: "OldGrid", source: SourceArray, branches: BranchArray) -> list[int]:
 
     nodes_in_order = grid.graphs.active_graph.get_connected(source.node.item(), inclusive=True)
 

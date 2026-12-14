@@ -12,12 +12,12 @@ from power_grid_model_ds._core.data_source.generator.arrays.source import Source
 from power_grid_model_ds._core.data_source.generator.arrays.transformer import TransformerGenerator
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 
 # pylint: disable=too-few-public-methods,too-many-arguments,too-many-positional-arguments
 
 
-class RadialGridGenerator[T: Grid]:
+class RadialGridGenerator[T: OldGrid]:
     """Generates a random but structurally correct radial grid with the given specifications"""
 
     def __init__(

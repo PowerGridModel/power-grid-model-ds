@@ -11,7 +11,7 @@ import pytest
 from power_grid_model import ComponentType, TapChangingStrategy, initialize_array
 
 from power_grid_model_ds._core.data_source.generator.grid_generators import RadialGridGenerator
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.power_grid_model_interface import PowerGridModelInterface
 from power_grid_model_ds.arrays import (
     LineArray,
@@ -28,7 +28,7 @@ from tests.fixtures.grid_classes import ExtendedGrid, ExtendedGridNoDefaults
 class TestCalculatePowerFlow:
     def test_load_flow_on_random_grid(self):
         """Tests the power flow on a randomly configured grid"""
-        grid_generator = RadialGridGenerator(grid_class=Grid, nr_nodes=5, nr_sources=1, nr_nops=0)
+        grid_generator = RadialGridGenerator(grid_class=OldGrid, nr_nodes=5, nr_sources=1, nr_nops=0)
         grid = grid_generator.run(seed=0)
 
         core_interface = PowerGridModelInterface(grid=grid)
@@ -41,7 +41,7 @@ class TestCalculatePowerFlow:
         # all lines have a current
         assert all(output["line"]["i_from"] > 0)
 
-    def test_simple_grid(self, simple_loadflow_grid: Grid):
+    def test_simple_grid(self, simple_loadflow_grid: OldGrid):
         """Tests the power flow on a test grid with 2 nodes"""
         core_interface = PowerGridModelInterface(grid=simple_loadflow_grid)
         core_interface.create_input_from_grid()
@@ -53,7 +53,7 @@ class TestCalculatePowerFlow:
         # all lines have a current
         assert all(output["line"]["i_from"] > 0)
 
-    def test_grid_with_transformer(self, loadflow_grid_with_transformer: Grid):
+    def test_grid_with_transformer(self, loadflow_grid_with_transformer: OldGrid):
         """Tests the power flow on a test grid with 3 nodes and a trafo"""
         core_interface = PowerGridModelInterface(grid=loadflow_grid_with_transformer)
         core_interface.create_input_from_grid()
@@ -69,7 +69,7 @@ class TestCalculatePowerFlow:
 
     # pylint: disable=too-many-statements
     # pylint: disable=duplicate-code
-    def test_grid_with_three_winding_transformer(self, grid_with_three_winding_transformer: Grid):
+    def test_grid_with_three_winding_transformer(self, grid_with_three_winding_transformer: OldGrid):
         """Tests the power flow on a test grid with 3 nodes and a three winding trafo"""
 
         core_interface = PowerGridModelInterface(grid=grid_with_three_winding_transformer)
@@ -84,7 +84,7 @@ class TestCalculatePowerFlow:
         # transformer has loading
         assert all(output["three_winding_transformer"]["loading"] > 0)
 
-    def test_grid_with_link(self, grid_with_link: Grid):
+    def test_grid_with_link(self, grid_with_link: OldGrid):
         """Tests the power flow on a test grid with 2 nodes and a link"""
         core_interface = PowerGridModelInterface(grid=grid_with_link)
         core_interface.create_input_from_grid()
@@ -97,7 +97,7 @@ class TestCalculatePowerFlow:
         # all lines have a current
         assert all(output["link"]["i_from"] > 0)
 
-    def test_grid_with_automatic_tap_regulator(self, grid_with_tap_regulator: Grid):
+    def test_grid_with_automatic_tap_regulator(self, grid_with_tap_regulator: OldGrid):
         core_interface = PowerGridModelInterface(grid=grid_with_tap_regulator)
         core_interface.create_input_from_grid()
         output = core_interface.calculate_power_flow()
@@ -115,8 +115,8 @@ class TestCalculatePowerFlow:
 
 
 @pytest.fixture
-def base_grid() -> Grid:
-    grid_generator = RadialGridGenerator(grid_class=Grid, nr_nodes=5, nr_sources=1, nr_nops=0)
+def base_grid() -> OldGrid:
+    grid_generator = RadialGridGenerator(grid_class=OldGrid, nr_nodes=5, nr_sources=1, nr_nops=0)
     return grid_generator.run(seed=0)
 
 
@@ -164,7 +164,7 @@ class TestPowerGridModelInterfaceMethods:
 
     def test_update_model(self):
         """Test whether a pgm model can be updated and returns different results"""
-        grid_generator = RadialGridGenerator(grid_class=Grid, nr_nodes=5, nr_sources=1, nr_nops=0)
+        grid_generator = RadialGridGenerator(grid_class=OldGrid, nr_nodes=5, nr_sources=1, nr_nops=0)
         grid = grid_generator.run(seed=0)
 
         core_interface = PowerGridModelInterface(grid=grid)
@@ -189,7 +189,7 @@ class TestPowerGridModelInterfaceMethods:
 
     def test_batch_run(self):
         """Test whether a pgm model can be used in batch mode"""
-        grid_generator = RadialGridGenerator(grid_class=Grid, nr_nodes=5, nr_sources=1, nr_nops=0)
+        grid_generator = RadialGridGenerator(grid_class=OldGrid, nr_nodes=5, nr_sources=1, nr_nops=0)
         grid = grid_generator.run(seed=0)
 
         core_interface = PowerGridModelInterface(grid=grid)
@@ -224,7 +224,7 @@ class TestCreateGridFromInputData:
         core_interface = PowerGridModelInterface(input_data=input_data_pgm)
         output = core_interface.create_grid_from_input_data()
 
-        assert isinstance(output, Grid)
+        assert isinstance(output, OldGrid)
         assert isinstance(output.node, NodeArray)
         assert np.array_equal(
             output.node.data,

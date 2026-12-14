@@ -5,7 +5,7 @@
 import pytest
 from power_grid_model import BranchSide, LoadGenType, WindingType
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds.arrays import (
     LineArray,
     LinkArray,
@@ -19,7 +19,7 @@ from power_grid_model_ds.arrays import (
 
 
 @pytest.fixture
-def simple_loadflow_grid(grid: Grid) -> Grid:
+def simple_loadflow_grid(grid: OldGrid) -> OldGrid:
     nodes = NodeArray.zeros(2)
     nodes.id = [0, 1]
     nodes.u_rated = [10_500] * 2
@@ -55,7 +55,7 @@ def simple_loadflow_grid(grid: Grid) -> Grid:
 
 
 @pytest.fixture
-def loadflow_grid_with_transformer(grid: Grid) -> Grid:
+def loadflow_grid_with_transformer(grid: OldGrid) -> OldGrid:
     nodes = NodeArray.zeros(3)
     nodes.id = [0, 1, 2]
     nodes.u_rated = [10_500] * 2 + [3_000]
@@ -116,7 +116,7 @@ def loadflow_grid_with_transformer(grid: Grid) -> Grid:
 
 
 @pytest.fixture
-def grid_with_three_winding_transformer(grid: Grid) -> Grid:  # noqa: PLR0915
+def grid_with_three_winding_transformer(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     nodes = NodeArray.zeros(3)
     nodes.id = [0, 1, 2]
     nodes.u_rated = [150_000, 20_000, 10_000]
@@ -176,7 +176,7 @@ def grid_with_three_winding_transformer(grid: Grid) -> Grid:  # noqa: PLR0915
 
 
 @pytest.fixture
-def grid_with_link(grid: Grid) -> Grid:
+def grid_with_link(grid: OldGrid) -> OldGrid:
     nodes = NodeArray.zeros(2)
     nodes.id = [0, 1]
     nodes.u_rated = [10_500] * 2
@@ -210,7 +210,7 @@ def grid_with_link(grid: Grid) -> Grid:
 
 
 @pytest.fixture
-def grid_with_tap_regulator(grid: Grid) -> Grid:  # noqa: PLR0915
+def grid_with_tap_regulator(grid: OldGrid) -> OldGrid:  # noqa: PLR0915
     """
     Network:
                         (tap_side)  (control side)

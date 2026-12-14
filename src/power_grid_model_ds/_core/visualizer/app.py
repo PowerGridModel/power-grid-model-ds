@@ -5,7 +5,7 @@
 from dash import dcc, html
 from power_grid_model import ComponentType
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer.callbacks import (  # noqa: F401  # pylint: disable=unused-import
     config,
     element_selection,
@@ -24,7 +24,7 @@ GOOGLE_FONTS = "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&d
 MDBOOTSTRAP = "https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/8.2.0/mdb.min.css"
 
 
-def _get_columns_store(grid: Grid) -> dcc.Store:
+def _get_columns_store(grid: OldGrid) -> dcc.Store:
     return dcc.Store(
         id="columns-store",
         data={
@@ -40,7 +40,7 @@ def _get_columns_store(grid: Grid) -> dcc.Store:
     )
 
 
-def get_app_layout(grid: Grid) -> html.Div:
+def get_app_layout(grid: OldGrid) -> html.Div:
     """Get the app layout."""
     columns_store = _get_columns_store(grid)
     layout = get_default_graph_layout(grid.node)

@@ -9,7 +9,7 @@ try:
     from dash import Dash
     from dash_bootstrap_components.icons import FONT_AWESOME
 
-    from power_grid_model_ds import Grid
+    from power_grid_model_ds import OldGrid
     from power_grid_model_ds._core.visualizer import server_state
     from power_grid_model_ds._core.visualizer.app import GOOGLE_FONTS, MDBOOTSTRAP, get_app_layout
     from power_grid_model_ds._core.visualizer.grid_utils import dynamic_grid_obj_from_grid, extend_grid_dynamically
@@ -26,7 +26,7 @@ except ImportError as error:
 
 
 def save_html(
-    grid: Grid,
+    grid: OldGrid,
     path: str | Path,
     *,
     layout: str = "",
@@ -60,7 +60,7 @@ def save_html(
     Path(path).write_text(html_content, encoding="utf-8")
 
 
-def visualize(grid: Grid, update_data=None, output_data=None, debug: bool = False, port: int = 8050) -> None:
+def visualize(grid: OldGrid, update_data=None, output_data=None, debug: bool = False, port: int = 8050) -> None:
     """Visualize the Grid.
 
     grid: Grid

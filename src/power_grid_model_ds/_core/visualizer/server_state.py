@@ -21,14 +21,14 @@ from dataclasses import dataclass
 from power_grid_model import ComponentType
 from power_grid_model.data_types import DenseBatchArray
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
 @dataclass
 class _AppState:
     """Container for application-level state."""
 
-    grid: Grid | None = None
+    grid: OldGrid | None = None
     update_data: dict[ComponentType, DenseBatchArray] | None = None
     output_data: dict[ComponentType, DenseBatchArray] | None = None
 
@@ -37,7 +37,7 @@ _state = _AppState()
 
 
 def set_app_state(
-    grid: Grid,
+    grid: OldGrid,
     update_data: dict[ComponentType, DenseBatchArray] | None = None,
     output_data: dict[ComponentType, DenseBatchArray] | None = None,
 ) -> None:
@@ -47,7 +47,7 @@ def set_app_state(
     _state.output_data = output_data
 
 
-def get_grid() -> Grid:
+def get_grid() -> OldGrid:
     """Get the Grid instance in a thread-safe manner.
 
     Raises:

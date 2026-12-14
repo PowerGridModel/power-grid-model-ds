@@ -3,12 +3,13 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """Tests for annotation-based base grids."""
+from copy import deepcopy
 
 import pytest
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
-from power_grid_model_ds.grid import BaseGrid
+from power_grid_model_ds.grid import Grid
 from power_grid_model_ds.arrays import (
     LineArray,
     NodeArray,
@@ -18,7 +19,7 @@ from power_grid_model_ds.arrays import (
 )
 
 
-class MinimalGrid(BaseGrid):
+class MinimalGrid(Grid):
     node: NodeArray
     line: LineArray
 
@@ -31,12 +32,12 @@ class GraphEnabledGrid(MinimalGrid):
     graphs: GraphContainer
 
 
-class AmbiguousGrid(BaseGrid):
+class AmbiguousGrid(Grid):
     first_node: NodeArray
     second_node: NodeArray
 
 
-class MultiArrayGrid(BaseGrid):
+class MultiArrayGrid(Grid):
     node: NodeArray
     transformer: TransformerArray
     transformer_tap_regulator: TransformerTapRegulatorArray
@@ -205,3 +206,50 @@ class TestGridRemove:
         nodes = NodeArray.empty(1)
         with pytest.raises(ValueError, match="Cannot remove records with empty IDs"):
             MinimalGrid().remove(nodes.id.tolist())
+
+
+class TestGridEquality:
+    def test_grids_equal(self, basic_grid: Grid):
+        grid1 = basic_grid
+        grid2 = deepcopy(grid1)
+        assert grid1 == grid2
+
+    def test_different_nodes(self, basic_grid: Grid):
+        grid1 = basic_grid
+        grid2 = deepcopy(grid1)
+        # modify a node
+        grid2.node.u_rated[0] += 1000.0
+
+        assert grid1 != grid2
+
+    def test_different_lines(self, basic_grid: Grid):
+        grid1 = basic_grid
+        grid2 = build_basic_grid(Grid())
+        # modify a line
+        grid2.line.r1[0] += 0.01
+        assert grid1 != grid2
+
+    def test_different_type(self):
+        grid1 = build_basic_grid(ExtendedGrid())
+        grid2 = Grid.from_extended(grid1)
+
+        assert grid1 != grid2
+
+    def test_extended_grid_equality(self):
+        """Extended grids get the default __eq__ from dataclasses.
+        Make sure it works, since we had a bug in our original implementation where it failed for extended grids.
+        """
+        grid1 = build_basic_grid(ExtendedGrid())
+        grid2 = deepcopy(grid1)
+
+        assert grid1 == grid2
+
+    def test_extended_grid_inequality(self):
+        """Extended grids get the default __eq__ from dataclasses.
+        Make sure it works, since we had a bug in our original implementation where it failed for extended grids.
+        """
+        grid1 = build_basic_grid(ExtendedGrid())
+        grid2 = deepcopy(grid1)
+        grid2.node.u_rated[0] += 1000.0
+
+        assert grid1 != grid2

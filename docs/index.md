@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
 :align: right
 ```
 
-The Power Grid Model DS project extends the capabilities of the [power-grid-model](https://github.com/PowerGridModel/power-grid-model) calculation engine with a modelling and simulation interface. This is aimed at building data science software applications related to or using the power-grid-model project, such as network analyses and simulations. It defines a ``Grid`` dataclass which manages the consistency of the complete network and allows for extensions of the Power Grid Model datastructure.
+The Power Grid Model DS project extends the capabilities of the [power-grid-model](https://github.com/PowerGridModel/power-grid-model) calculation engine with a modelling and simulation interface. This is aimed at building data science software applications related to or using the power-grid-model project, such as network analyses and simulations. It defines a ``OldGrid`` dataclass which manages the consistency of the complete network and allows for extensions of the Power Grid Model datastructure.
 
 Power Grid Model is an LF Energy project; see the
 [LF Energy landing page](https://lfenergy.org/projects/power-grid-model/).

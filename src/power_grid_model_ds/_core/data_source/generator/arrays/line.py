@@ -8,7 +8,7 @@ import numpy as np
 
 from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.data_source.generator.arrays.base import BaseGenerator
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import LineArray, TransformerArray
 
 AVERAGE_ROUTE_SIZE = 20
@@ -17,7 +17,7 @@ AVERAGE_ROUTE_SIZE = 20
 class LineGenerator(BaseGenerator):
     """Generator for line elements in the grid"""
 
-    def __init__(self, grid: Grid, seed: int) -> None:
+    def __init__(self, grid: OldGrid, seed: int) -> None:
         super().__init__(grid=grid, seed=seed)
         self.connected_nodes: list = []
         self.unconnected_nodes: list = []

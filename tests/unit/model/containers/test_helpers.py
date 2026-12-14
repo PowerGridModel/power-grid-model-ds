@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.containers.base import FancyArrayContainer
 from power_grid_model_ds._core.model.containers.helpers import container_equal
@@ -16,12 +16,12 @@ from tests.fixtures.grids import build_basic_grid
 
 
 class TestContainerEqual:
-    def test_grids_equal(self, basic_grid: Grid):
+    def test_grids_equal(self, basic_grid: OldGrid):
         grid1 = basic_grid
         grid2 = deepcopy(grid1)
         assert container_equal(grid1, grid2, fields_to_ignore=["graphs"])
 
-    def test_different_nodes(self, basic_grid: Grid):
+    def test_different_nodes(self, basic_grid: OldGrid):
         grid1 = basic_grid
         grid2 = deepcopy(grid1)
         # modify a node
@@ -30,12 +30,12 @@ class TestContainerEqual:
 
     def test_different_type(self):
         grid1 = build_basic_grid(ExtendedGrid.empty())
-        grid2 = Grid.from_extended(grid1)
+        grid2 = OldGrid.from_extended(grid1)
         assert not container_equal(grid1, grid2, fields_to_ignore=["graphs"])
 
     def test_ignore_extras(self):
         grid1 = build_basic_grid(ExtendedGrid.empty())
-        grid2 = Grid.from_extended(grid1)
+        grid2 = OldGrid.from_extended(grid1)
         assert container_equal(grid1, grid2, ignore_extras=True, fields_to_ignore=["graphs"])
         assert container_equal(grid1, grid2, ignore_extras=True)
         assert not container_equal(grid1, grid2, ignore_extras=False, fields_to_ignore=["graphs"])

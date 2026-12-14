@@ -5,7 +5,7 @@
 
 from power_grid_model import ComponentType
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer.typing import VizToComponentElements
 
 _SHOW_APPLIANCES_GROUPS = [
@@ -37,7 +37,7 @@ def append_component_list_parsed_elements(
     elements[connected_to_id_str]["data"]["associated_ids"][group].append(to_append)
 
 
-def map_appliance_to_nodes(grid: Grid) -> dict[str, str]:
+def map_appliance_to_nodes(grid: OldGrid) -> dict[str, str]:
     """Map appliance IDs to their associated node IDs."""
     appliance_to_node: dict[str, str] = {}
     for appliance_name in [

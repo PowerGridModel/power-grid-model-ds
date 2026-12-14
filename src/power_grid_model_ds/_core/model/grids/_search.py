@@ -16,10 +16,10 @@ from power_grid_model_ds._core.utils.misc import find_diff_masks_with_equal_nan
 from power_grid_model_ds.arrays import BranchArray
 
 if TYPE_CHECKING:
-    from power_grid_model_ds._core.model.grids.base import Grid
+    from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
-def get_branches(grid: "Grid") -> BranchArray:
+def get_branches(grid: "OldGrid") -> BranchArray:
     """see Grid.get_branches()"""
     branch_dtype = BranchArray.get_dtype()
     branch_columns = list(branch_dtype.names)
@@ -30,7 +30,7 @@ def get_branches(grid: "Grid") -> BranchArray:
     return fp.concatenate(BranchArray(), *consistent_branch_arrays)
 
 
-def get_branch_arrays(grid: "Grid") -> list[BranchArray]:
+def get_branch_arrays(grid: "OldGrid") -> list[BranchArray]:
     """see Grid.get_branch_arrays()"""
     branch_arrays = []
     for field in dataclasses.fields(grid):
@@ -40,7 +40,7 @@ def get_branch_arrays(grid: "Grid") -> list[BranchArray]:
     return branch_arrays
 
 
-def get_typed_branches(grid: "Grid", branch_ids: list[int] | npt.NDArray[np.int32]) -> BranchArray:
+def get_typed_branches(grid: "OldGrid", branch_ids: list[int] | npt.NDArray[np.int32]) -> BranchArray:
     """see Grid.get_typed_branches()"""
     if not np.any(branch_ids):
         raise ValueError("No branch_ids provided.")
@@ -53,7 +53,7 @@ def get_typed_branches(grid: "Grid", branch_ids: list[int] | npt.NDArray[np.int3
     raise RecordDoesNotExist(f"Branches {branch_ids} not found in grid.")
 
 
-def get_nearest_substation_node(grid: "Grid", node_id: int):
+def get_nearest_substation_node(grid: "OldGrid", node_id: int):
     """See Grid.get_nearest_substation_node()"""
     connected_nodes = grid.graphs.active_graph.get_connected(node_id=node_id, inclusive=True)
     substation_nodes = grid.node.filter(node_type=NodeType.SUBSTATION_NODE.value)
@@ -64,7 +64,7 @@ def get_nearest_substation_node(grid: "Grid", node_id: int):
     raise RecordDoesNotExist(f"No {NodeType.SUBSTATION_NODE.name} connected to node {node_id}")
 
 
-def get_downstream_nodes(grid: "Grid", node_id: int, inclusive: bool = False):
+def get_downstream_nodes(grid: "OldGrid", node_id: int, inclusive: bool = False):
     """See Grid.get_downstream_nodes()"""
     substation_nodes = grid.node.filter(node_type=NodeType.SUBSTATION_NODE.value)
 
@@ -77,7 +77,7 @@ def get_downstream_nodes(grid: "Grid", node_id: int, inclusive: bool = False):
 
 
 def find_differences_between_grids(
-    grid1: "Grid", grid2: "Grid", print_diff: bool = False
+    grid1: "OldGrid", grid2: "OldGrid", print_diff: bool = False
 ) -> dict[str, dict[str, object]]:
     """See Grid.find_differences()"""
     if not isinstance(grid1, grid2.__class__) or not isinstance(grid2, grid1.__class__):

@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.grids.modify import delete_appliance
 from power_grid_model_ds.arrays import (
@@ -28,7 +28,7 @@ from tests.fixtures.arrays import DefaultedCustomLineArray, DefaultedCustomNodeA
 from tests.fixtures.grid_classes import ExtendedGrid
 
 
-def test_grid_append_node(basic_grid: Grid):
+def test_grid_append_node(basic_grid: OldGrid):
     grid = basic_grid
 
     new_node = NodeArray.zeros(1)
@@ -40,7 +40,7 @@ def test_grid_append_node(basic_grid: Grid):
     assert EMPTY_ID not in grid.graphs.complete_graph.external_ids
 
 
-def test_grid_delete_node(basic_grid: Grid):
+def test_grid_delete_node(basic_grid: OldGrid):
     grid = basic_grid
 
     target_node = grid.node.get(101)
@@ -59,7 +59,7 @@ def test_grid_delete_node(basic_grid: Grid):
     ],
 )
 def test_grid_delete_node_with_three_winding_transformer(
-    three_winding_node_id: int, expected_length_three_winding_transformers: int, basic_grid: Grid
+    three_winding_node_id: int, expected_length_three_winding_transformers: int, basic_grid: OldGrid
 ):
     grid = basic_grid
 
@@ -78,7 +78,7 @@ def test_grid_delete_node_with_three_winding_transformer(
     assert target_node.id not in grid.node.id
 
 
-def test_grid_delete_node_all(topologically_full_grid: Grid):
+def test_grid_delete_node_all(topologically_full_grid: OldGrid):
     grid = topologically_full_grid
 
     target_node = grid.node.get(1001)
@@ -201,7 +201,7 @@ def test_grid_delete_node_all(topologically_full_grid: Grid):
     ],
 )
 def test_grid_delete_branch_all(
-    topologically_full_grid: Grid,
+    topologically_full_grid: OldGrid,
     branch_array_class,
     branch_id_to_delete: int,
     deleted_ids: list[int],
@@ -235,7 +235,7 @@ def test_grid_delete_branch_all(
     assert grid.graphs.complete_graph.nr_branches == 15
 
 
-def test_grid_delete_branch3_all(topologically_full_grid: Grid):
+def test_grid_delete_branch3_all(topologically_full_grid: OldGrid):
     grid = topologically_full_grid
     deleted_ids = [10006, 12009, 12022, 12034, 12040, 13006]
 
@@ -307,7 +307,7 @@ def test_grid_delete_branch3_all(topologically_full_grid: Grid):
     ],
 )
 def test_grid_delete_appliance_all(
-    topologically_full_grid: Grid, appliance_array_class, appliance_id_to_delete: int, deleted_ids: list[int]
+    topologically_full_grid: OldGrid, appliance_array_class, appliance_id_to_delete: int, deleted_ids: list[int]
 ):
     grid = topologically_full_grid
 
@@ -336,7 +336,7 @@ def test_grid_delete_appliance_all(
 
 
 # pylint: disable=no-member
-def test_grid_add_line(basic_grid: Grid):
+def test_grid_add_line(basic_grid: OldGrid):
     grid = basic_grid
 
     line = LineArray.zeros(1)
@@ -352,7 +352,7 @@ def test_grid_add_line(basic_grid: Grid):
     assert grid.graphs.complete_graph.has_branch(102, 105)
 
 
-def test_grid_delete_line(basic_grid: Grid):
+def test_grid_delete_line(basic_grid: OldGrid):
     grid = basic_grid
 
     line = grid.line.get(201)
@@ -367,7 +367,7 @@ def test_grid_delete_line(basic_grid: Grid):
     assert not grid.graphs.complete_graph.has_branch(line.from_node.item(), line.to_node.item())
 
 
-def test_grid_delete_multiple_lines(basic_grid: Grid):
+def test_grid_delete_multiple_lines(basic_grid: OldGrid):
     grid = basic_grid
 
     lines = grid.line.filter([201, 202])
@@ -385,7 +385,7 @@ def test_grid_delete_multiple_lines(basic_grid: Grid):
         assert not grid.graphs.complete_graph.has_branch(line.from_node.item(), line.to_node.item())
 
 
-def test_grid_delete_inactive_line(basic_grid: Grid):
+def test_grid_delete_inactive_line(basic_grid: OldGrid):
     grid = basic_grid
 
     inactive_mask = grid.line.from_status == 0
@@ -401,7 +401,7 @@ def test_grid_delete_inactive_line(basic_grid: Grid):
     assert not grid.graphs.complete_graph.has_branch(target_line.from_node.item(), target_line.to_node.item())
 
 
-def test_grid_delete_transformer_with_regulator(basic_grid: Grid):
+def test_grid_delete_transformer_with_regulator(basic_grid: OldGrid):
     grid = basic_grid
     transformer_regulator = TransformerTapRegulatorArray.zeros(1)
     transformer_regulator.regulated_object = 301
@@ -416,7 +416,7 @@ def test_grid_delete_transformer_with_regulator(basic_grid: Grid):
     assert transformer.id not in grid.transformer.id
 
 
-def test_grid_add_link(basic_grid: Grid):
+def test_grid_add_link(basic_grid: OldGrid):
     grid = basic_grid
 
     new_link_array = LinkArray.zeros(1)
@@ -431,7 +431,7 @@ def test_grid_add_link(basic_grid: Grid):
     assert grid.graphs.complete_graph.has_branch(105, 103)
 
 
-def test_grid_add_tranformer(basic_grid: Grid):
+def test_grid_add_tranformer(basic_grid: OldGrid):
     grid = basic_grid
 
     new_transformer_array = TransformerArray.zeros(1)
@@ -446,7 +446,7 @@ def test_grid_add_tranformer(basic_grid: Grid):
     assert grid.graphs.complete_graph.has_branch(105, 103)
 
 
-def test_grid_delete_tranformer(basic_grid: Grid):
+def test_grid_delete_tranformer(basic_grid: OldGrid):
     grid = basic_grid
 
     transformer = grid.transformer.get(301)
@@ -461,7 +461,7 @@ def test_grid_delete_tranformer(basic_grid: Grid):
 
 
 def test_grid_add_three_winding_transformer():
-    grid = Grid.empty()
+    grid = OldGrid.empty()
     nodes = NodeArray.zeros(3)
     nodes.id = [102, 103, 104]
     grid.append(nodes)
@@ -481,7 +481,7 @@ def test_grid_add_three_winding_transformer():
     assert grid.graphs.active_graph.has_branch(103, 104)
 
 
-def test_grid_delete_three_winding_transformer(grid_with_3wt: Grid):
+def test_grid_delete_three_winding_transformer(grid_with_3wt: OldGrid):
     grid = grid_with_3wt
 
     three_winding_transformer_id = grid.three_winding_transformer.id.item()
@@ -501,7 +501,7 @@ def test_grid_delete_three_winding_transformer(grid_with_3wt: Grid):
     assert not grid.graphs.active_graph.has_branch(102, 103)
 
 
-def test_grid_delete_multiple_three_winding_transformers(grid_with_3wt: Grid):
+def test_grid_delete_multiple_three_winding_transformers(grid_with_3wt: OldGrid):
     grid = grid_with_3wt
 
     grid.merge(grid, mode="recalculate_ids")  # duplicate grid to have multiple three winding transformers
@@ -517,7 +517,7 @@ def test_grid_delete_multiple_three_winding_transformers(grid_with_3wt: Grid):
     assert len(grid.three_winding_transformer) == 0
 
 
-def test_grid_activate_branch(basic_grid: Grid):
+def test_grid_activate_branch(basic_grid: OldGrid):
     grid = basic_grid
 
     line = grid.line.get(203)
@@ -534,7 +534,7 @@ def test_grid_activate_branch(basic_grid: Grid):
     assert target_line_after.to_status == 1
 
 
-def test_grid_inactivate_branch(basic_grid: Grid):
+def test_grid_inactivate_branch(basic_grid: OldGrid):
     grid = basic_grid
 
     target_line = grid.line.get(202)
@@ -550,7 +550,7 @@ def test_grid_inactivate_branch(basic_grid: Grid):
     assert not graph.has_branch(target_line.from_node.item(), target_line.to_node.item())
 
 
-def test_grid_double_inactivate_branch(basic_grid: Grid):
+def test_grid_double_inactivate_branch(basic_grid: OldGrid):
     grid = basic_grid
 
     # Add a parallel line alongside line 202 (102 -> 103)
@@ -577,7 +577,7 @@ def test_grid_double_inactivate_branch(basic_grid: Grid):
     assert graph.has_branch(target_line.from_node.item(), target_line.to_node.item())
 
 
-def test_grid_double_activate_branch(basic_grid: Grid):
+def test_grid_double_activate_branch(basic_grid: OldGrid):
     grid = basic_grid
 
     target_line = grid.line.get(202)
@@ -602,7 +602,7 @@ def test_grid_double_activate_branch(basic_grid: Grid):
     assert not graph.has_branch(target_line.from_node.item(), target_line.to_node.item())
 
 
-def test_grid_make_inactive_from_side(basic_grid: Grid):
+def test_grid_make_inactive_from_side(basic_grid: OldGrid):
     grid = basic_grid
 
     target_line = grid.line.get(202)
@@ -615,7 +615,7 @@ def test_grid_make_inactive_from_side(basic_grid: Grid):
     assert target_line_after.from_status == 0
 
 
-def test_grid_make_inactive_to_side(basic_grid: Grid):
+def test_grid_make_inactive_to_side(basic_grid: OldGrid):
     grid = basic_grid
 
     target_line = grid.line.get(202)
@@ -646,7 +646,7 @@ def test_add_active_branch_to_extended_grid():
 
 
 class TestDeleteNodes:
-    def test_delete_node_without_additional_properties(self, basic_grid: Grid):
+    def test_delete_node_without_additional_properties(self, basic_grid: OldGrid):
         assert 106 in basic_grid.node.id
         assert 106 in basic_grid.transformer["to_node"]
 
@@ -660,7 +660,7 @@ class TestDeleteNodes:
         assert len(original_grid.node) == len(basic_grid.node) + 1
         assert len(original_grid.transformer) == len(basic_grid.transformer) + 1
 
-    def test_delete_node_with_source(self, basic_grid: Grid):
+    def test_delete_node_with_source(self, basic_grid: OldGrid):
         assert 101 in basic_grid.node.id
         assert 101 in basic_grid.source.node
 
@@ -674,7 +674,7 @@ class TestDeleteNodes:
         assert len(original_grid.node) == len(basic_grid.node) + 1
         assert len(original_grid.source) == len(basic_grid.source) + 1
 
-    def test_delete_node_with_load(self, basic_grid: Grid):
+    def test_delete_node_with_load(self, basic_grid: OldGrid):
         assert 102 in basic_grid.node.id
         assert 102 in basic_grid.sym_load.node
 
@@ -688,7 +688,7 @@ class TestDeleteNodes:
         assert len(original_grid.node) == len(basic_grid.node) + 1
         assert len(original_grid.sym_load) == len(basic_grid.sym_load) + 1
 
-    def test_delete_multiple_nodes(self, basic_grid: Grid):
+    def test_delete_multiple_nodes(self, basic_grid: OldGrid):
         assert {102, 106}.intersection(basic_grid.ids) == {102, 106}
 
         nodes = basic_grid.node.filter(id=[106, 102])

@@ -10,10 +10,10 @@ from power_grid_model_ds._core.model.enums.nodes import NodeType
 from power_grid_model_ds.arrays import BranchArray
 
 if TYPE_CHECKING:
-    from power_grid_model_ds._core.model.grids.base import Grid
+    from power_grid_model_ds._core.model.grids.base import OldGrid
 
 
-def set_feeder_ids(grid: "Grid"):
+def set_feeder_ids(grid: "OldGrid"):
     """Determines all feeder groups in the network and gives them a feeder identifier
 
     feeder_branch_id := All assets being connected through the same feeding branch(es) on the substation
@@ -75,7 +75,7 @@ def set_feeder_ids(grid: "Grid"):
         )
 
 
-def _set_is_feeder(grid: "Grid") -> None:
+def _set_is_feeder(grid: "OldGrid") -> None:
     "Set the is_feeder property for all branches in the network."
     feeder_node_ids = grid.node.filter(node_type=NodeType.SUBSTATION_NODE).id
     array: BranchArray
@@ -85,7 +85,7 @@ def _set_is_feeder(grid: "Grid") -> None:
         )
 
 
-def _reset_feeder_ids(grid: "Grid"):
+def _reset_feeder_ids(grid: "OldGrid"):
     # Resets all feeder ids to EMPTY_ID
     for array in grid.branch_arrays:
         array.set_empty("feeder_branch_id")
@@ -95,7 +95,7 @@ def _reset_feeder_ids(grid: "Grid"):
     grid.node.set_empty("feeder_node_id")
 
 
-def _get_active_component_branches(grid: "Grid", component_node_ids: list[int]) -> BranchArray:
+def _get_active_component_branches(grid: "OldGrid", component_node_ids: list[int]) -> BranchArray:
     # a component is a set of actively connected nodes (ids)
     # returns all active branches in the component
 

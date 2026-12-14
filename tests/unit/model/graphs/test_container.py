@@ -7,13 +7,13 @@ import pytest
 
 from power_grid_model_ds._core.model.arrays.base.errors import RecordDoesNotExist
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import NodeArray, ThreeWindingTransformerArray
 
 # pylint: disable=missing-function-docstring
 
 
-def test_rebuild_graphs(basic_grid: Grid):
+def test_rebuild_graphs(basic_grid: OldGrid):
     orig_graphs = deepcopy(basic_grid.graphs)
 
     basic_grid.graphs = GraphContainer.empty()
@@ -77,7 +77,7 @@ def test_delete_branch3(
         assert not graph_container_with_5_nodes.complete_graph.has_branch(from_node, to_node)
 
 
-def test_rebuild_graphs_active_three_winding(basic_grid: Grid):
+def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
     nodes = NodeArray.zeros(3)
     nodes.id = [1000, 1001, 1002]
     basic_grid.append(nodes)
@@ -100,7 +100,7 @@ def test_rebuild_graphs_active_three_winding(basic_grid: Grid):
     assert basic_grid.graphs.active_graph.nr_branches == 5 + 3
 
 
-def test_rebuild_graphs_partially_active_three_winding(basic_grid: Grid):
+def test_rebuild_graphs_partially_active_three_winding(basic_grid: OldGrid):
     nodes = NodeArray.zeros(3)
     nodes.id = [1000, 1001, 1002]
     basic_grid.append(nodes)
@@ -130,7 +130,7 @@ def test_rebuild_graphs_partially_active_three_winding(basic_grid: Grid):
     assert not basic_grid.graphs.active_graph.has_branch(1001, 1002)
 
 
-def test_rebuild_graphs_invalid_arrays(basic_grid: Grid):
+def test_rebuild_graphs_invalid_arrays(basic_grid: OldGrid):
     basic_grid.node = basic_grid.node.exclude(id=106)
 
     with pytest.raises(RecordDoesNotExist):

@@ -12,7 +12,7 @@ from plotly import graph_objs as go
 from power_grid_model import ComponentType
 
 from power_grid_model_ds._core.model.dtypes.typing import NDArray3
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer import server_state
 from power_grid_model_ds._core.visualizer.callbacks.config import scale_elements, update_arrows, update_layout
 from power_grid_model_ds._core.visualizer.callbacks.element_selection import (
@@ -33,7 +33,7 @@ class ThreePhaseNodeArray(NodeArray):
     three_phase_quantity: NDArray3[np.float64]
 
 
-class ThreePhaseGrid(Grid):
+class ThreePhaseGrid(OldGrid):
     node: ThreePhaseNodeArray
 
 
@@ -47,7 +47,7 @@ def test_search_element_no_input():
 
 
 def test_search_element_with_asym_column():
-    server_state.set_app_state(Grid.empty())
+    server_state.set_app_state(OldGrid.empty())
     with pytest.raises(PreventUpdate):
         search_element(group="asym_gen", column="p_specified", operator="=", value="100", stylesheet=DEFAULT_STYLESHEET)
 
@@ -73,7 +73,7 @@ def test_search_element_with_asym_column():
     ],
 )
 def test_search_element_with_input(group, column, operator, value, expected_selectors):
-    server_state.set_app_state(Grid.from_txt("S1 2 12", "2 3 23"))
+    server_state.set_app_state(OldGrid.from_txt("S1 2 12", "2 3 23"))
 
     result = search_element(group, column, operator, value, DEFAULT_STYLESHEET)
     assert len(result) == len(DEFAULT_STYLESHEET) + len(expected_selectors)
@@ -161,7 +161,7 @@ def test_cell_selection_graph_invalid_trigger():
 
 
 def test_cell_selection_graph_no_data(mock_cell_clicked_ctx):
-    server_state.set_app_state(Grid.empty())
+    server_state.set_app_state(OldGrid.empty())
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "none"}
@@ -171,7 +171,7 @@ def test_cell_selection_graph_no_data(mock_cell_clicked_ctx):
 def test_cell_selection_graph_with_output_data(mock_cell_clicked_ctx):
     dtype = np.dtype([("id", np.int32), ("u_rated", np.float64)])
     output_data = {ComponentType.node: np.array([[(1, 400.0)], [(9, 99.0)], [(1, 410.0)]], dtype=dtype)}
-    server_state.set_app_state(Grid.empty(), output_data=output_data)
+    server_state.set_app_state(OldGrid.empty(), output_data=output_data)
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "block"}
@@ -187,7 +187,7 @@ def test_cell_selection_graph_three_phase_output_data(mock_cell_clicked_ctx):
             [[(1, [400.0, 401.0, 402.0])], [(9, [99, 99, 99])], [(1, [410.0, 411.0, 412.0])]], dtype=dtype
         )
     }
-    server_state.set_app_state(Grid.empty(), output_data=output_data)
+    server_state.set_app_state(OldGrid.empty(), output_data=output_data)
     with patch(_CTX_PATH, mock_cell_clicked_ctx):
         fig, style = cell_selection_graph(None)
     assert style == {"display": "block"}

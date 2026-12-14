@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 from dash import ALL, Input, Output, callback, callback_context, html
 from power_grid_model import ComponentType
 
-from power_grid_model_ds._core.model.grids.base import Grid
+from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.visualizer.grid_utils import get_attr_data_from_dataset
 from power_grid_model_ds._core.visualizer.layout.selection_output import (
     SELECTION_OUTPUT_HTML,
@@ -41,7 +41,7 @@ def display_selected_elements(node_data: list[dict[str, Any]], edge_data: list[d
                     items_to_visualize[group] = []
                 items_to_visualize[group].extend(pgm_ids)
 
-    grid: Grid = get_grid()
+    grid: OldGrid = get_grid()
 
     tables: list[html.H5 | dag.AgGrid] = []
     for comp_type, ids in items_to_visualize.items():

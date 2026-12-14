@@ -27,12 +27,13 @@ pip install 'power-grid-model-ds[visualizer]'  # quotes added for zsh compatibil
 ```
 
 #### Usage
+
 ```python
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds.visualizer import visualize
 from power_grid_model_ds.generators import RadialGridGenerator
 
-grid = RadialGridGenerator(Grid).run()
+grid = RadialGridGenerator(OldGrid).run()
 visualize(grid)
 ```
 This will start a local web server at http://localhost:8050
@@ -42,11 +43,11 @@ This will start a local web server at http://localhost:8050
 To save a visualization as a standalone HTML file that can be shared or opened later without a running Python server, this does not contain advanced interaction but the graph only:
 
 ```python
-from power_grid_model_ds import Grid
+from power_grid_model_ds import OldGrid
 from power_grid_model_ds.visualizer import save_html
 from power_grid_model_ds.generators import RadialGridGenerator
 
-grid = RadialGridGenerator(Grid).run()
+grid = RadialGridGenerator(OldGrid).run()
 save_html(grid, "my_grid.html")
 
 # With options:
