@@ -4,7 +4,6 @@
 
 """helpers for grid tests"""
 from power_grid_model_ds._core.model.enums.nodes import NodeType
-from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import (
     LineArray,
     NodeArray,
@@ -12,7 +11,8 @@ from power_grid_model_ds.arrays import (
     SymLoadArray,
     ThreeWindingTransformerArray
 )
-from tests.fixtures.grid_classes import BasicGrid
+from power_grid_model_ds.manage_ids import check_ids
+from tests.fixtures.grid_classes import BasicGrid, ThreeWindingGrid, FullGrid
 
 
 def build_basic_grid[T: BasicGrid](grid: T) -> T:
@@ -97,13 +97,11 @@ def build_basic_grid[T: BasicGrid](grid: T) -> T:
     # Add Source
     source = grid.source.__class__(id=[501], node=[101], status=[1], u_ref=[0.0])
     grid.add(source, check_max_id=False)
-
-    # grid.check_ids()      # ToDo
-
+    check_ids(grid)
     return grid
 
 
-def build_basic_grid_with_three_winding[T: OldGrid](grid: T) -> T:
+def build_basic_grid_with_three_winding[T: ThreeWindingGrid](grid: T) -> T:
     """Build a grid with three winding transformer"""
 
     # This defines a network being fed from a single 150kV node through a three winding transformer
@@ -207,12 +205,12 @@ def build_basic_grid_with_three_winding[T: OldGrid](grid: T) -> T:
     # Add Source
     source = SourceArray(id=[501], node=[101], status=[1], u_ref=[0.0])
     grid.add(source, check_max_id=False)
-    grid.check_ids()
+    check_ids(grid)
 
     return grid
 
 
-def build_topologically_full_grid[T: OldGrid](grid: T) -> T:  # noqa: PLR0915
+def build_topologically_full_grid[T: FullGrid](grid: T) -> T:  # noqa: PLR0915
     """Build two disjoint grids with comprehensive component coverage
 
     Creates two independent (disjoint) grids within a single Grid object, each with a central
@@ -466,6 +464,5 @@ def build_topologically_full_grid[T: OldGrid](grid: T) -> T:  # noqa: PLR0915
     tap_regulators["regulated_object"] = [10005, 10006, 20005, 20006]
     grid.add(tap_regulators, check_max_id=False)
 
-    grid.check_ids()
-
+    check_ids(grid)
     return grid

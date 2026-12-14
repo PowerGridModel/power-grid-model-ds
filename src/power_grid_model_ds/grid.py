@@ -101,7 +101,7 @@ class Grid:
         """Add records to a declared array, inferring its field or naming it explicitly.
 
         Args:
-            check_max_ids: Whether to reject IDs already tracked by the grid.
+            check_max_id: Whether to reject IDs already tracked by the grid.
         """
         name, array = resolve_array_input(self, args, named_arrays)
 

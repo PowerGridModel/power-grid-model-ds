@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 from power_grid_model_ds import GraphContainer
-from power_grid_model_ds.arrays import NodeArray, TransformerArray, LineArray, LinkArray, SymLoadArray, SourceArray
+from power_grid_model_ds.arrays import NodeArray, TransformerArray, LineArray, LinkArray, SymLoadArray, SourceArray, \
+    ThreeWindingTransformerArray, GenericBranchArray, AsymLineArray, SymGenArray, AsymLoadArray, AsymGenArray, \
+    ShuntArray, TransformerTapRegulatorArray, VoltageRegulatorArray, SymPowerSensorArray, SymVoltageSensorArray, \
+    SymCurrentSensorArray, AsymPowerSensorArray, AsymVoltageSensorArray, AsymCurrentSensorArray, FaultArray
 from power_grid_model_ds.grid import Grid
 from tests.fixtures.arrays import ExtendedNodeArray, ExtendedLineArray
 
@@ -21,6 +24,36 @@ class BasicGrid(Grid):
 
     source: SourceArray
     sym_load: SymLoadArray
+
+
+class ThreeWindingGrid(BasicGrid):
+    """Test grid with a three winding transformer"""
+    three_winding_transformer: ThreeWindingTransformerArray
+
+
+class FullGrid(ThreeWindingGrid):
+    """Test grid with all components including three winding transformer"""
+    generic_branch: GenericBranchArray
+    asym_line: AsymLineArray
+
+    sym_gen: SymGenArray
+    asym_load: AsymLoadArray
+    asym_gen: AsymGenArray
+    shunt: ShuntArray
+
+    # regulators
+    transformer_tap_regulator: TransformerTapRegulatorArray
+    voltage_regulator: VoltageRegulatorArray
+
+    # sensors
+    sym_power_sensor: SymPowerSensorArray
+    sym_voltage_sensor: SymVoltageSensorArray
+    sym_current_sensor: SymCurrentSensorArray
+    asym_power_sensor: AsymPowerSensorArray
+    asym_voltage_sensor: AsymVoltageSensorArray
+    asym_current_sensor: AsymCurrentSensorArray
+
+    fault: FaultArray
 
 
 class ExtendedGrid(BasicGrid):

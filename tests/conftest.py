@@ -13,6 +13,7 @@ from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from tests.fixtures.arrays import FancyTestArray
 from tests.fixtures.grid_builders import build_basic_grid, build_basic_grid_with_three_winding, build_topologically_full_grid
+from tests.fixtures.grid_classes import BasicGrid, ThreeWindingGrid, FullGrid
 
 # pylint: disable=missing-function-docstring
 
@@ -33,12 +34,6 @@ def get_installed_graph_models() -> dict[str, type[BaseGraphModel]]:
 
 
 @pytest.fixture
-def grid() -> OldGrid:
-    """A grid fixture that will be parametrized"""
-    return OldGrid()
-
-
-@pytest.fixture
 def graph() -> RustworkxGraphModel:
     """A graph fixture that will be parametrized"""
     return RustworkxGraphModel()
@@ -56,18 +51,18 @@ def fancy_test_array():
 
 
 @pytest.fixture
-def basic_grid(grid: OldGrid):
-    return build_basic_grid(grid)
+def basic_grid():
+    return build_basic_grid(BasicGrid())
 
 
 @pytest.fixture
-def grid_with_3wt(grid: OldGrid):
-    return build_basic_grid_with_three_winding(grid)
+def three_winding_grid():
+    return build_basic_grid_with_three_winding(ThreeWindingGrid())
 
 
 @pytest.fixture
-def topologically_full_grid(grid: OldGrid):
-    return build_topologically_full_grid(grid)
+def full_grid():
+    return build_topologically_full_grid(FullGrid())
 
 
 @pytest.fixture
