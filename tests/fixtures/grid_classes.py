@@ -1,19 +1,10 @@
 # SPDX-FileCopyrightText: Contributors to the Power Grid Model project <powergridmodel@lfenergy.org>
 #
 # SPDX-License-Identifier: MPL-2.0
-
-from dataclasses import dataclass
-from typing import ClassVar
-
-import numpy as np
-from numpy._typing import NDArray
-
-from power_grid_model_ds import FancyArray, GraphContainer
-from power_grid_model_ds._core.model.grids.base import OldGrid
+from power_grid_model_ds import GraphContainer
 from power_grid_model_ds.arrays import NodeArray, TransformerArray, LineArray, LinkArray, SymLoadArray, SourceArray
 from power_grid_model_ds.grid import Grid
-from tests.fixtures.arrays import AlteredLineArray, ExtendedNodeArray, AlteredLineArrayWithDefaults, ExtendedNodeArrayWithDefaults, \
-    ReferenceIdArray
+from tests.fixtures.arrays import ExtendedNodeArray, ExtendedLineArray
 
 
 class BasicGrid(Grid):
@@ -33,14 +24,10 @@ class BasicGrid(Grid):
 
 
 class ExtendedGrid(BasicGrid):
-    """ExtendedGrid class for testing purposes."""
+    """Test grid with extended arrays"""
 
-    node: ExtendedNodeArrayWithDefaults
-    line: AlteredLineArrayWithDefaults
-    user_defined: ReferenceIdArray
-    extra_value: int = 123
-
-
-class ExtendedGridNoDefaults(BasicGrid):
     node: ExtendedNodeArray
-    line: AlteredLineArray
+    line: ExtendedLineArray
+
+    value_extension: float = 0.0
+    str_extension: str = "default"

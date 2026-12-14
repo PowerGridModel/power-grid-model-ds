@@ -17,6 +17,8 @@ from power_grid_model_ds.arrays import (
     TransformerArray,
     TransformerTapRegulatorArray,
 )
+from tests.fixtures.grid_builders import build_basic_grid
+from tests.fixtures.grid_classes import ExtendedGrid
 
 
 class MinimalGrid(Grid):
