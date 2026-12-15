@@ -7,6 +7,7 @@ Test for Generator Data Source
 """
 
 import numpy as np
+from power_grid_model import PowerGridModel
 
 from power_grid_model_ds._core.data_source.generator.arrays.line import LineGenerator
 from power_grid_model_ds._core.data_source.generator.arrays.node import NodeGenerator
@@ -16,6 +17,7 @@ from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds._core.power_grid_model_interface import PowerGridModelInterface
 from power_grid_model_ds.arrays import LineArray, NodeArray, SourceArray, SymLoadArray
+from power_grid_model_ds.pgm import convert_grid_to_pgm
 
 
 def test_generate_random_grid():
@@ -253,7 +255,5 @@ def test_generate_random_grid_with_tranformers():
     assert len(grid.transformer) == 2
     assert all(np.isclose([10_500] * 2, grid.transformer.u1.tolist()))
     assert all(np.isclose([3_000] * 2, grid.transformer.u2.tolist()))
-
-    core_interface = PowerGridModelInterface(grid=grid)
-    core_interface.create_input_from_grid()
-    core_interface.calculate_power_flow()
+    model = PowerGridModel(convert_grid_to_pgm(grid))
+    model.calculate_power_flow()

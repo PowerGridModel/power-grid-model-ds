@@ -4,11 +4,15 @@
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
 from power_grid_model_ds._core.model.grids.base import OldGrid
-from power_grid_model_ds._core.power_grid_model_interface import PowerGridModelInterface
+from power_grid_model_ds.grid import Grid
+from power_grid_model_ds.pgm import convert_grid_to_pgm, convert_pgm_to_grid, update_grid
 
 __all__ = [
     "FancyArray",
     "GraphContainer",
+    "Grid",
     "OldGrid",
-    "PowerGridModelInterface",
+    "convert_grid_to_pgm",
+    "convert_pgm_to_grid",
+    "update_grid",
 ]

@@ -14,9 +14,9 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 from power_grid_model import DatasetType
-from power_grid_model.utils import json_serialize_to_file
+from power_grid_model.utils import json_deserialize_from_file, json_serialize_to_file
 
-from power_grid_model_ds import OldGrid, PowerGridModelInterface
+from power_grid_model_ds import OldGrid, convert_grid_to_pgm, convert_pgm_to_grid
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.containers.helpers import container_equal
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
@@ -114,14 +114,14 @@ class TestSerializationRoundtrips:
         grid.line.tan1 = 42
         grid.line.i_n = 42
 
-        input_data = PowerGridModelInterface(grid).create_input_from_grid()
+        input_data = convert_grid_to_pgm(grid)
 
         path = tmp_path / "input.json"
         json_serialize_to_file(path, input_data, dataset_type=DatasetType.input)
 
         loaded_grid = OldGrid.deserialize(path)
 
-        loaded_input_data = PowerGridModelInterface(loaded_grid).create_input_from_grid()
+        loaded_input_data = convert_grid_to_pgm(loaded_grid)
 
         for array_name in input_data:
             original_array = input_data[array_name]

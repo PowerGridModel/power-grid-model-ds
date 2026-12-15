@@ -13,7 +13,6 @@ from power_grid_model_ds._core.model.graphs.errors import (
     MissingNodeError,
     NoPathBetweenNodes,
 )
-from power_grid_model_ds._core.power_grid_model_interface import PGMCoreException
 
 __all__ = [
     "ArrayDefinitionError",
@@ -22,6 +21,5 @@ __all__ = [
     "MissingNodeError",
     "MultipleRecordsReturned",
     "NoPathBetweenNodes",
-    "PGMCoreException",
     "RecordDoesNotExist",
 ]
