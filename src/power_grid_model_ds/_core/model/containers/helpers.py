@@ -9,6 +9,7 @@ import numpy as np
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
+from power_grid_model_ds.manage_ids import rebuild_ids
 
 if TYPE_CHECKING:
     from power_grid_model_ds._core.model.grids.base import FancyArrayContainer
@@ -27,7 +28,7 @@ def reindex_ids(container: "FancyArrayContainer") -> dict[int, int]:
             if np.all(mask):
                 continue
             array[column][~mask] = vectorized_map_get(array[column][~mask])
-    container.rebuild_ids()
+    rebuild_ids(container)
     return mapping
 
 

@@ -31,7 +31,7 @@ def attach_ids(grid: "Grid", array: FancyArray) -> FancyArray:
     start = grid.ids.max() + 1
     end = start + len(array)
     array.id = np.arange(start, end)
-    grid.ids._add(set(array.id.tolist()), max_new_id=end - 1)  # noqa: SLF001
+    grid.ids._add(set(array.id.tolist()), max_new_id=end - 1)  # noqa: SLF001, pylint: disable=protected-access
     return array
 
 

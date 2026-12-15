@@ -122,7 +122,7 @@ class Grid:
                     raise ValueError(f"Cannot add, array contains ids that already exist: {overlap}")
 
             setattr(self, name, fp.concatenate(getattr(self, name), array))
-            self.ids._add(new_ids, max_new_id=max_id)  # noqa: SLF001
+            self.ids._add(new_ids, max_new_id=max_id)  # noqa: SLF001, pylint: disable=protected-access
             if isinstance(self, HasGraphs) and self.graphs is not None:
                 add_to_graph(self.graphs, array)
 
@@ -136,7 +136,7 @@ class Grid:
 
         ordered_arrays = sorted(
             self._array_types.items(),
-            key=lambda item: (item[1]._removal_priority, item[0]),  # noqa: SLF001
+            key=lambda item: (item[1]._removal_priority, item[0]),  # noqa: SLF001, pylint: disable=protected-access
         )
         for field, _ in ordered_arrays:
             array = getattr(self, field)
@@ -153,4 +153,4 @@ class Grid:
             setattr(self, field, array[~mask])
             ids_to_remove.update(removed_ids - ids_to_remove - {EMPTY_ID})
 
-        self.ids._remove(ids_to_remove)  # noqa: SLF001
+        self.ids._remove(ids_to_remove)  # noqa: SLF001, pylint: disable=protected-access

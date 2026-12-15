@@ -21,6 +21,7 @@ from power_grid_model_ds.arrays import (
     NodeArray,
     TransformerArray,
 )
+from power_grid_model_ds.manage_ids import rebuild_ids
 from tests.fixtures.arrays import NonIdArray
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
@@ -193,7 +194,7 @@ def test_rebuild_ids():
     expected_ids = {1, 2, 3, 10, 11, 20, 21, 22}
     assert grid.ids.as_set == expected_ids
     grid._id_tracker = IdTracker()
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     assert grid.ids.as_set == expected_ids
     assert grid.ids.max() == max(expected_ids)
 
@@ -202,7 +203,7 @@ def test_rebuild_ids_with_duplicates():
     grid = OldGrid.from_txt("1 2 12")
     grid.node.id = [1, 12]  # Duplicate IDs within different arrays same array
     with pytest.raises(ValueError, match=re.escape("Duplicate ids found between arrays (LineArray)")):
-        grid.rebuild_ids()
+        rebuild_ids(grid)
 
 
 def test_ids():
@@ -279,7 +280,7 @@ def test_max_id_after_rebuild_ids_decreases():
 
     grid.node = grid.node.exclude(id=11)
     grid.line = grid.line.exclude(id=22)
-    grid.rebuild_ids()
+    rebuild_ids(grid)
 
     assert grid.ids.as_set == {1, 2, 3, 10, 20, 21}
     assert grid.ids.max() == 21
@@ -288,7 +289,7 @@ def test_max_id_after_rebuild_ids_decreases():
 def test_max_id_after_rebuild_ids_empty():
     grid = OldGrid()
     grid._id_tracker = IdTracker({99})
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     assert grid.ids.as_set == set()
     assert grid.ids.max() == 0
 

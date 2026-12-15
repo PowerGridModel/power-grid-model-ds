@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any
 from power_grid_model import DatasetType
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
+from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs
+from power_grid_model_ds.manage_ids import rebuild_ids
 
 if TYPE_CHECKING:
     # Import only for type checking to avoid circular imports at runtime

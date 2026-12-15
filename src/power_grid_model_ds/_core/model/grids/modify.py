@@ -14,6 +14,7 @@ from power_grid_model_ds.arrays import (
     BranchArray,
     NodeArray,
 )
+from power_grid_model_ds.manage_ids import rebuild_ids
 
 if TYPE_CHECKING:
     from power_grid_model_ds.grid import Grid
@@ -28,7 +29,7 @@ def add_array_to_grid(grid: "OldGrid", array: FancyArray, check_max_id: bool = T
     """See grid.add()"""
     grid._append(array, check_max_id=check_max_id)  # noqa # pylint: disable=protected-access
     # pylint: disable=protected-access
-    grid.graphs._append(array)  # noqa: SLF001
+    grid.graphs._append(array)  # noqa: SLF001, pylint: disable=protected-access
 
 
 def make_active(grid: "OldGrid", branch: BranchArray) -> None:
@@ -106,7 +107,7 @@ def delete_node(grid: "OldGrid", node: NodeArray) -> None:
     grid.delete_branch3(matching_three_winding_transformers)
 
     grid.graphs.delete_node(node=node)
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     _logger.debug("deleted node %s", node.id.tolist())
 
 
@@ -114,7 +115,7 @@ def delete_branch(grid: "OldGrid", branch: BranchArray) -> None:
     """See Grid.delete_branch()"""
     _delete_branch_array(branch=branch, grid=grid)
     grid.graphs.delete_branch(branch=branch)
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     _logger.debug(
         "deleted branch %s from %s to %s", branch.id.tolist(), branch.from_node.tolist(), branch.to_node.tolist()
     )
@@ -124,7 +125,7 @@ def delete_branch3(grid: "OldGrid", branch: Branch3Array) -> None:
     """See Grid.delete_branch3()"""
     _delete_branch_array(branch=branch, grid=grid)
     grid.graphs.delete_branch3(branch=branch)
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     _logger.debug("deleted branch3 %s", branch.id.tolist())
 
 
@@ -151,7 +152,7 @@ def delete_appliance(grid: "OldGrid", appliance: ApplianceArray) -> None:
     grid.sym_power_sensor = grid.sym_power_sensor.exclude(measured_object=appliance.id)
     grid.asym_power_sensor = grid.asym_power_sensor.exclude(measured_object=appliance.id)
     grid.voltage_regulator = grid.voltage_regulator.exclude(regulated_object=appliance.id)
-    grid.rebuild_ids()
+    rebuild_ids(grid)
     _logger.debug("deleted appliance %s", appliance.id.tolist())
 
 
@@ -165,12 +166,14 @@ def resolve_array_input(
     if len(args) + len(named_arrays) != 1:
         raise TypeError("Pass exactly one array, either positionally or by field name")
 
+    array_types = grid._array_types  # noqa: SLF001, pylint: disable=protected-access
+
     if args:
         array = args[0]
         if not isinstance(array, FancyArray):
             raise TypeError(f"Expected a FancyArray, got {type(array).__name__}")
 
-        matching_fields = [name for name, array_type in grid._array_types.items() if isinstance(array, array_type)]
+        matching_fields = [name for name, array_type in array_types.items() if isinstance(array, array_type)]
         if not matching_fields:
             raise TypeError(f"No declared array field accepts {type(array).__name__}")
         if len(matching_fields) > 1:
@@ -179,7 +182,7 @@ def resolve_array_input(
         name = matching_fields[0]
     else:
         name, array = next(iter(named_arrays.items()))
-        array_type = grid._array_types.get(name)
+        array_type = array_types.get(name)
         if array_type is None:
             raise TypeError(f"Unknown array field '{name}' for {grid.__class__.__name__}")
         if not isinstance(array, array_type):
