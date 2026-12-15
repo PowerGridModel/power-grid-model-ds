@@ -93,7 +93,7 @@ class TestUpdateById:
 
     def test_update_by_id_no_id_column(self):
         fancy_non_id_array = NonIdArray.zeros(10)
-        with pytest.raises(ValueError, match=re.escape("Cannot update FancyNonIdArray. no field of name id")):
+        with pytest.raises(ValueError, match=re.escape("Cannot update NonIdArray. no field of name id")):
             fancy_non_id_array.update_by_id([1, 4], test_str="e")
 
     def test_update_by_id_non_existing_id(self, fancy_test_array: FancyTestArray):
