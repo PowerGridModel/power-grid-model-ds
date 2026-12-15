@@ -15,7 +15,7 @@ from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.arrays.base.errors import ArrayDefinitionError
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds.arrays import AsymVoltageSensorArray
-from tests.fixtures.arrays import FancyTestArrayWithDefaults, FancyTestArray
+from tests.fixtures.arrays import FancyTestArray, FancyTestArrayWithDefaults
 
 # pylint: disable=missing-function-docstring,missing-class-docstring,duplicate-code
 

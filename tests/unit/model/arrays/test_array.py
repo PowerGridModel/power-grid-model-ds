@@ -16,7 +16,7 @@ from power_grid_model_ds._core.model.constants import EMPTY_ID, empty
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
 from power_grid_model_ds.arrays import LineArray, TransformerArray
 from tests.conftest import FancyTestArray
-from tests.fixtures.arrays import AlteredLineArrayWithDefaults, FancyTestArray3
+from tests.fixtures.arrays import ExtendedLineArray, ThreePhaseArray
 
 # pylint: disable=missing-function-docstring
 
@@ -137,13 +137,13 @@ class TestEquality:
         assert not fp.array_equal(array1, array2, equal_nan=False)
 
     def test_nan_ndarray3_equal(self):
-        array1 = FancyTestArray3.empty(10)
-        array2 = FancyTestArray3.empty(10)
+        array1 = ThreePhaseArray.empty(10)
+        array2 = ThreePhaseArray.empty(10)
         assert fp.array_equal(array1, array2)
 
     def test_nan_ndarray3_equal_without_equal_nan(self):
-        array1 = FancyTestArray3.empty(10)
-        array2 = FancyTestArray3.empty(10)
+        array1 = ThreePhaseArray.empty(10)
+        array2 = ThreePhaseArray.empty(10)
         assert not fp.array_equal(array1, array2, equal_nan=False)
 
 
@@ -289,7 +289,7 @@ def test_overflow_value():
 
 
 def test_from_extended_array():
-    extended_array = AlteredLineArrayWithDefaults.empty(3)
+    extended_array = ExtendedLineArray.empty(3)
     extended_array.id = [1, 2, 3]
     extended_array.from_node = [4, 5, 6]
     extended_array.to_node = [7, 8, 9]
@@ -297,7 +297,7 @@ def test_from_extended_array():
     extended_array.from_status = [0, 1, 0]
 
     array = LineArray.from_extended(extended_array)
-    assert not isinstance(array, AlteredLineArrayWithDefaults)
+    assert not isinstance(array, ExtendedLineArray)
     array_equal_with_nan(array.data, extended_array[array.columns])
 
 

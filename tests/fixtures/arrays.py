@@ -61,7 +61,6 @@ class ThreePhaseArray(FancyArray):
     test_float2: NDArray3[np.float64]
 
 
-
 class ExtendedNodeArray(NodeArray):
     """Test array with extended columns"""
 

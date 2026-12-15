@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """Tests for annotation-based base grids."""
+
 from copy import deepcopy
 
 import pytest
 
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
-from power_grid_model_ds.grid import Grid
 from power_grid_model_ds.arrays import (
     LineArray,
     NodeArray,
@@ -17,6 +17,7 @@ from power_grid_model_ds.arrays import (
     TransformerArray,
     TransformerTapRegulatorArray,
 )
+from power_grid_model_ds.grid import Grid
 from tests.fixtures.grid_builders import build_basic_grid
 from tests.fixtures.grid_classes import ExtendedGrid
 
@@ -193,9 +194,7 @@ class TestGridRemove:
         assert grid.transformer.id.tolist() == [10]
         assert grid.transformer_tap_regulator.size == 0
 
-    def test_removing_node_id_cascades_to_transformer_and_tap_regulator(
-        self, grid_with_transformer_and_tap_regulator
-    ):
+    def test_removing_node_id_cascades_to_transformer_and_tap_regulator(self, grid_with_transformer_and_tap_regulator):
         grid = grid_with_transformer_and_tap_regulator
 
         grid.remove([1])

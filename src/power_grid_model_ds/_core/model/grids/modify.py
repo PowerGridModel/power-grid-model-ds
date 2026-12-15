@@ -15,10 +15,10 @@ from power_grid_model_ds.arrays import (
     NodeArray,
 )
 
-
 if TYPE_CHECKING:
-    from .base import OldGrid
     from power_grid_model_ds.grid import Grid
+
+    from .base import OldGrid
 
 
 _logger = logging.getLogger(__name__)
@@ -153,7 +153,6 @@ def delete_appliance(grid: "OldGrid", appliance: ApplianceArray) -> None:
     grid.voltage_regulator = grid.voltage_regulator.exclude(regulated_object=appliance.id)
     grid.rebuild_ids()
     _logger.debug("deleted appliance %s", appliance.id.tolist())
-
 
 
 def resolve_array_input(

@@ -3,16 +3,11 @@
 # SPDX-License-Identifier: MPL-2.0
 
 """helpers for grid tests"""
+
 from power_grid_model_ds._core.model.enums.nodes import NodeType
-from power_grid_model_ds.arrays import (
-    LineArray,
-    NodeArray,
-    SourceArray,
-    SymLoadArray,
-    ThreeWindingTransformerArray
-)
+from power_grid_model_ds.arrays import LineArray, NodeArray, SourceArray, SymLoadArray, ThreeWindingTransformerArray
 from power_grid_model_ds.manage_ids import check_ids
-from tests.fixtures.grid_classes import BasicGrid, ThreeWindingGrid, FullGrid
+from tests.fixtures.grid_classes import BasicGrid, FullGrid, ThreeWindingGrid
 
 
 def build_basic_grid[T: BasicGrid](grid: T) -> T:

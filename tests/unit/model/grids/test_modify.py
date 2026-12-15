@@ -23,8 +23,8 @@ from power_grid_model_ds.arrays import (
     TransformerArray,
     TransformerTapRegulatorArray,
 )
-from tests.fixtures.arrays import ExtendedNodeArray, ExtendedLineArray
-from tests.fixtures.grid_classes import ExtendedGrid, BasicGrid, ThreeWindingGrid, FullGrid
+from tests.fixtures.arrays import ExtendedLineArray, ExtendedNodeArray
+from tests.fixtures.grid_classes import BasicGrid, ExtendedGrid, FullGrid, ThreeWindingGrid
 
 
 def test_grid_add_node(basic_grid: BasicGrid):

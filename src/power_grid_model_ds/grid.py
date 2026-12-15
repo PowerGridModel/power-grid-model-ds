@@ -4,8 +4,8 @@
 
 """Annotation-based base grid class."""
 
-from typing import ClassVar, get_origin, get_type_hints
 from collections.abc import Iterator
+from typing import ClassVar, get_origin, get_type_hints
 
 import numpy as np
 
@@ -125,7 +125,6 @@ class Grid:
             self.ids._add(new_ids, max_new_id=max_id)  # noqa: SLF001
             if isinstance(self, HasGraphs) and self.graphs is not None:
                 add_to_graph(self.graphs, array)
-
 
     def remove(self, ids: list[int]) -> None:
         """Remove matching rows in priority order, cascading their IDs to later arrays."""

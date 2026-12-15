@@ -16,11 +16,11 @@ from numpy.typing import NDArray
 from power_grid_model import DatasetType
 from power_grid_model.utils import json_serialize_to_file
 
-from docs.quick_start import ExtendedNodeArray, ExtendedLineArray
 from power_grid_model_ds import OldGrid, PowerGridModelInterface
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.containers.helpers import container_equal
 from power_grid_model_ds._core.utils.misc import array_equal_with_nan
+from tests.fixtures.arrays import ExtendedLineArray, ExtendedNodeArray
 from tests.fixtures.grid_classes import BasicGrid, ExtendedGrid
 
 

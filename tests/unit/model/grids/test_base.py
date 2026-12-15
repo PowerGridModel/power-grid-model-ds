@@ -4,7 +4,6 @@
 
 """Grid tests"""
 
-from copy import deepcopy
 
 import numpy as np
 import pytest
@@ -13,8 +12,8 @@ from power_grid_model import ComponentType
 
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import LineArray, NodeArray
-from tests.fixtures.grid_classes import ExtendedGrid
 from tests.fixtures.grid_builders import build_basic_grid
+from tests.fixtures.grid_classes import ExtendedGrid
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 
@@ -107,8 +106,6 @@ def test_repr_includes_graph_and_arrays(grid_class: type[OldGrid]):
     assert "asym_line=" not in repr_str
 
 
-
-
 def test_grid_repr_includes_graph_and_array_info(basic_grid: OldGrid):
     repr_str = repr(basic_grid)
 
@@ -120,7 +117,6 @@ def test_grid_repr_includes_graph_and_array_info(basic_grid: OldGrid):
 
 
 class TestReindex:
-
     def test_reindex_ids_updates_graphs(self):
         """Test that reindex_ids() updates the graphs correctly"""
         grid = OldGrid()

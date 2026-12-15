@@ -9,7 +9,7 @@ import pytest
 from numpy.testing import assert_array_equal
 
 from power_grid_model_ds._core import fancypy as fp
-from tests.fixtures.arrays import NonIdArray, FancyTestArray
+from tests.fixtures.arrays import FancyTestArray, NonIdArray
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 

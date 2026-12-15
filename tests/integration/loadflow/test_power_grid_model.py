@@ -19,8 +19,8 @@ from power_grid_model_ds.arrays import (
     SourceArray,
     SymLoadArray,
 )
-from tests.fixtures.arrays import ExtendedNodeArrayWithDefaults
-from tests.fixtures.grid_classes import ExtendedGrid, ExtendedGridNoDefaults
+from tests.fixtures.arrays import ExtendedNodeArray
+from tests.fixtures.grid_classes import ExtendedGrid
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 
@@ -328,7 +328,7 @@ class TestCreateGridFromInputData:
         output = core_interface.create_grid_from_input_data()
 
         assert isinstance(grid, ExtendedGrid)
-        assert isinstance(grid.node, ExtendedNodeArrayWithDefaults)
+        assert isinstance(grid.node, ExtendedNodeArray)
         assert np.array_equal(
             output.node.data,
             np.array(
@@ -349,7 +349,7 @@ class TestCreateGridFromInputData:
         )
 
     def test_create_extended_grid_without_default_from_input_data(self, input_data_pgm):
-        grid = ExtendedGridNoDefaults.empty()
+        grid = ExtendedGrid.empty()
 
         core_interface = PowerGridModelInterface(grid=grid, input_data=input_data_pgm)
 

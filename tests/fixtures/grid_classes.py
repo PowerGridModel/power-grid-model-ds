@@ -2,12 +2,32 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 from power_grid_model_ds import GraphContainer
-from power_grid_model_ds.arrays import NodeArray, TransformerArray, LineArray, LinkArray, SymLoadArray, SourceArray, \
-    ThreeWindingTransformerArray, GenericBranchArray, AsymLineArray, SymGenArray, AsymLoadArray, AsymGenArray, \
-    ShuntArray, TransformerTapRegulatorArray, VoltageRegulatorArray, SymPowerSensorArray, SymVoltageSensorArray, \
-    SymCurrentSensorArray, AsymPowerSensorArray, AsymVoltageSensorArray, AsymCurrentSensorArray, FaultArray
+from power_grid_model_ds.arrays import (
+    AsymCurrentSensorArray,
+    AsymGenArray,
+    AsymLineArray,
+    AsymLoadArray,
+    AsymPowerSensorArray,
+    AsymVoltageSensorArray,
+    FaultArray,
+    GenericBranchArray,
+    LineArray,
+    LinkArray,
+    NodeArray,
+    ShuntArray,
+    SourceArray,
+    SymCurrentSensorArray,
+    SymGenArray,
+    SymLoadArray,
+    SymPowerSensorArray,
+    SymVoltageSensorArray,
+    ThreeWindingTransformerArray,
+    TransformerArray,
+    TransformerTapRegulatorArray,
+    VoltageRegulatorArray,
+)
 from power_grid_model_ds.grid import Grid
-from tests.fixtures.arrays import ExtendedNodeArray, ExtendedLineArray
+from tests.fixtures.arrays import ExtendedLineArray, ExtendedNodeArray
 
 
 class BasicGrid(Grid):
@@ -28,11 +48,13 @@ class BasicGrid(Grid):
 
 class ThreeWindingGrid(BasicGrid):
     """Test grid with a three winding transformer"""
+
     three_winding_transformer: ThreeWindingTransformerArray
 
 
 class FullGrid(ThreeWindingGrid):
     """Test grid with all components including three winding transformer"""
+
     generic_branch: GenericBranchArray
     asym_line: AsymLineArray
 
