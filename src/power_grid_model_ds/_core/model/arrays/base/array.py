@@ -391,9 +391,19 @@ class FancyArray(ABC):  # noqa: B024
         return pd.DataFrame(self._data)
 
     @classmethod
-    def from_extended(cls: type[Self], extended: Self) -> Self:
-        """Create an instance from an extended array."""
-        if not isinstance(extended, cls):
-            raise TypeError(f"Extended array must be of type {cls.__name__}, got {type(extended).__name__}")
-        dtype = cls.get_dtype()
-        return cls(data=np.array(extended[list(dtype.names)], dtype=dtype))
+    def from_similar(cls: type[Self], other: FancyArray) -> Self:
+        """Create an instance from another array.
+
+        The other array can be an extended or simpler version of the current array.
+        If the other array is a simpler version, default values are required for the missing columns
+        in the current array.
+        """
+        other_columns = list(other.dtype.names)
+
+        self_dtype = cls.get_dtype()
+        self_columns = list(self_dtype.names)
+        matching_columns_set = set(self_columns).intersection(other_columns)
+        if set(self_columns).issubset(matching_columns_set):
+            matching_columns_list = [col for col in self_columns if col in matching_columns_set]
+            return cls(data=np.array(other[matching_columns_list], dtype=self_dtype))
+        return cls(**{col: getattr(other, col) for col in matching_columns_set})

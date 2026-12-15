@@ -6,13 +6,13 @@
 
 import numpy as np
 
-from power_grid_model_ds._core.model.grids.base import OldGrid
+from power_grid_model_ds._core.data_source.generator.grid import RadialGrid
 
 
 class BaseGenerator:
     """Base class to build a generator for grid elements"""
 
-    def __init__(self, grid: OldGrid, seed: int) -> None:
+    def __init__(self, grid: RadialGrid, seed: int) -> None:
         """Initializes generator with grid and amount"""
         self.grid = grid
 

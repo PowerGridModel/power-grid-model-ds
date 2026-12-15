@@ -13,9 +13,10 @@ from power_grid_model.data_types import BatchDataset
 from power_grid_model_ds import OldGrid
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.dtypes.typing import NDArray3
+from power_grid_model_ds.grid import Grid
 
 
-def extend_grid_dynamically(base_grid_class: type[OldGrid], extra_dataset: BatchDataset) -> type[OldGrid]:
+def extend_grid_dynamically(base_grid_class: type[Grid], extra_dataset: BatchDataset) -> type[OldGrid]:
     """Add extra attributes to the grid's component arrays based on the provided dataset,
     and return a new Grid class with the extended schema."""
     grid_annotations = {}

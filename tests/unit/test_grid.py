@@ -232,7 +232,7 @@ class TestGridEquality:
 
     def test_different_type(self):
         grid1 = build_basic_grid(ExtendedGrid())
-        grid2 = Grid.from_extended(grid1)
+        grid2 = Grid.from_similar(grid1)
 
         assert grid1 != grid2
 

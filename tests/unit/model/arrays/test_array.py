@@ -296,10 +296,22 @@ def test_from_extended_array():
     extended_array.from_status = [1, 0, 1]
     extended_array.from_status = [0, 1, 0]
 
-    array = LineArray.from_extended(extended_array)
+    array = LineArray.from_similar(extended_array)
     assert not isinstance(array, ExtendedLineArray)
     array_equal_with_nan(array.data, extended_array[array.columns])
 
+
+def test_from_simpler_array():
+    line_array = LineArray.empty(3)
+    line_array.id = [1, 2, 3]
+    line_array.from_node = [4, 5, 6]
+    line_array.to_node = [7, 8, 9]
+    line_array.from_status = [1, 0, 1]
+    line_array.from_status = [0, 1, 0]
+
+    array = ExtendedLineArray.from_similar(line_array)
+    assert isinstance(array, ExtendedLineArray)
+    array_equal_with_nan(line_array.data, array[line_array.columns])
 
 def test_size(fancy_test_array: FancyTestArray):
     assert fancy_test_array.size == 3

@@ -10,6 +10,7 @@ from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.graphs.container import GraphContainer
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
 from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
+from power_grid_model_ds.grid import Grid
 
 if TYPE_CHECKING:
     from .base import OldGrid
@@ -18,24 +19,26 @@ if TYPE_CHECKING:
 _logger = logging.getLogger(__name__)
 
 
-def create_grid_from_extended_grid[G: OldGrid](grid_class: type[G], extended: G) -> G:
-    """See Grid.from_extended()"""
-    new_grid = grid_class.empty()
+def create_grid_from_other_grid[G: Grid](grid_class: type[G], other: Grid) -> G:
+    """See Grid.from_similar()"""
+    new_grid = grid_class()
 
     # Add nodes first, so that branches can reference them
-    new_grid.add(new_grid.node.__class__.from_extended(extended.node))
+    new_grid.add(new_grid.node.__class__.from_similar(other.node))
 
-    for field in fields(new_grid):
-        if field.name == "node":
+    matching_keys = set(new_grid._array_types.keys()).intersection(other._array_types.keys())
+    matching_arrays = {name: getattr(new_grid, name) for name in matching_keys}
+
+    for attr_name, array_class in matching_arrays.items():
+        if attr_name == "node":
             continue  # already added
-        if isinstance(field.type, type) and issubclass(field.type, FancyArray):
-            extended_array = getattr(extended, field.name)
-            new_array = field.type.from_extended(extended_array)
-            new_grid.add(new_array, check_max_id=False)
+        other_array = getattr(other, attr_name)
+        new_array = array_class.from_similar(other_array)
+        new_grid.add(new_array, check_max_id=False)
     return new_grid
 
 
-def create_empty_grid[G: OldGrid](grid_class: type[G], graph_model: type[BaseGraphModel] = RustworkxGraphModel) -> G:
+def create_empty_grid[G: Grid](grid_class: type[G], graph_model: type[BaseGraphModel] = RustworkxGraphModel) -> G:
     """See Grid()"""
     empty_fields = grid_class._get_empty_fields()  # noqa # pylint: disable=protected-access
     empty_fields["graphs"] = GraphContainer.empty(graph_model=graph_model)
@@ -43,11 +46,11 @@ def create_empty_grid[G: OldGrid](grid_class: type[G], graph_model: type[BaseGra
 
 
 @overload
-def merge_grids[G: OldGrid](grid: G, other_grid: G, mode: Literal["recalculate_ids"]) -> int: ...
+def merge_grids[G: Grid](grid: G, other_grid: G, mode: Literal["recalculate_ids"]) -> int: ...
 
 
 @overload
-def merge_grids[G: OldGrid](grid: G, other_grid: G, mode: Literal["keep_ids"]) -> None: ...
+def merge_grids[G: Grid](grid: G, other_grid: G, mode: Literal["keep_ids"]) -> None: ...
 
 
 def merge_grids(grid, other_grid, mode: Literal["keep_ids", "recalculate_ids"]):

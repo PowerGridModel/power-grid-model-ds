@@ -11,8 +11,11 @@ from power_grid_model import ComponentType
 
 from power_grid_model_ds._core.model.grids.base import OldGrid
 from power_grid_model_ds.arrays import LineArray, NodeArray
+from power_grid_model_ds.grid import Grid
+from power_grid_model_ds.manage_ids import reindex_ids
 from tests.fixtures.grid_builders import build_basic_grid
-from tests.fixtures.grid_classes import ExtendedGrid
+from tests.fixtures.grid_classes import ExtendedGrid, BasicGrid
+
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
 
@@ -20,8 +23,8 @@ from tests.fixtures.grid_classes import ExtendedGrid
 @pytest.mark.xfail
 @pytest.mark.parametrize("base_attr", ["_id_tracker", "graphs"])
 def test_grid_has_base_attributes(base_attr: str):
-    grid = OldGrid()
-    assert isinstance(grid, OldGrid)
+    grid = Grid()
+    assert isinstance(grid, Grid)
     assert hasattr(grid, base_attr), f"Grid is missing '{base_attr}' attribute"
 
 
@@ -29,7 +32,7 @@ def test_grid_has_base_attributes(base_attr: str):
 @pytest.mark.parametrize("component_type", list(ComponentType))
 def test_grid_has_component_type(component_type: ComponentType):
     """Test if all components have the same dtype"""
-    grid = OldGrid()
+    grid = Grid()
     assert hasattr(grid, component_type.value), f"Grid is missing attribute for component type '{component_type.value}'"
 
 
@@ -40,7 +43,7 @@ def test_initialize_empty_extended_grid():
 
 def test_from_extended_grid():
     extended_grid = build_basic_grid(ExtendedGrid())
-    grid = OldGrid.from_extended(extended_grid)
+    grid = BasicGrid.from_similar(extended_grid)
     assert not isinstance(grid, ExtendedGrid)
     assert_equal(grid.line.data, extended_grid.line.data[grid.line.columns])
     assert grid.node.size
@@ -52,7 +55,7 @@ def test_from_extended_grid():
     assert extended_grid.ids.max() == grid.ids.max()
 
 
-def test_basic_grid_fixture(basic_grid: OldGrid):
+def test_basic_grid_fixture(basic_grid: BasicGrid):
     grid = basic_grid
 
     # The grid consists of 6 nodes
@@ -84,9 +87,9 @@ def test_basic_grid_fixture(basic_grid: OldGrid):
     assert len(grid.line) + len(grid.transformer) + len(grid.link) == grid.graphs.full.nr_branches
 
 
-@pytest.mark.parametrize("grid_class", [OldGrid, ExtendedGrid])
-def test_repr_includes_graph_and_arrays(grid_class: type[OldGrid]):
-    basic_grid = build_basic_grid(grid_class.empty())
+@pytest.mark.parametrize("grid_class", [BasicGrid, ExtendedGrid])
+def test_repr_includes_graph_and_arrays(grid_class: type[BasicGrid]):
+    basic_grid = build_basic_grid(grid_class())
     repr_str = repr(basic_grid)
 
     assert "graphs=GraphContainer(" in repr_str
@@ -105,7 +108,7 @@ def test_repr_includes_graph_and_arrays(grid_class: type[OldGrid]):
     assert "asym_line=" not in repr_str
 
 
-def test_grid_repr_includes_graph_and_array_info(basic_grid: OldGrid):
+def test_grid_repr_includes_graph_and_array_info(basic_grid: BasicGrid):
     repr_str = repr(basic_grid)
 
     assert "graphs=GraphContainer(" in repr_str
@@ -118,7 +121,7 @@ def test_grid_repr_includes_graph_and_array_info(basic_grid: OldGrid):
 class TestReindex:
     def test_reindex_ids_updates_graphs(self):
         """Test that reindex_ids() updates the graphs correctly"""
-        grid = OldGrid()
+        grid = BasicGrid()
         nodes = NodeArray.empty(3)
         nodes.id = [1, 2, 9999]
         grid.add(nodes, check_max_id=False)
@@ -129,7 +132,7 @@ class TestReindex:
         lines.to_node = [2, 9999]
         grid.add(lines, check_max_id=False)
 
-        grid.reindex_ids()
+        reindex_ids(grid)
 
         assert grid.ids.as_set == {1, 2, 3, 4, 5}
         assert grid.node.id.tolist() == [1, 2, 5]

@@ -10,14 +10,14 @@ from power_grid_model_ds._core.data_source.generator.arrays.line import LineGene
 from power_grid_model_ds._core.data_source.generator.arrays.node import NodeGenerator
 from power_grid_model_ds._core.data_source.generator.arrays.source import SourceGenerator
 from power_grid_model_ds._core.data_source.generator.arrays.transformer import TransformerGenerator
-from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
-from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
-from power_grid_model_ds._core.model.grids.base import OldGrid
+from power_grid_model_ds._core.data_source.generator.grid import RadialGrid
+from power_grid_model_ds._core.model.grids._helpers import create_grid_from_other_grid
+from power_grid_model_ds.grid import Grid
 
 # pylint: disable=too-few-public-methods,too-many-arguments,too-many-positional-arguments
 
 
-class RadialGridGenerator[T: OldGrid]:
+class RadialGridGenerator[T: Grid]:
     """Generates a random but structurally correct radial grid with the given specifications"""
 
     def __init__(
@@ -26,10 +26,8 @@ class RadialGridGenerator[T: OldGrid]:
         nr_nodes: int = 100,
         nr_sources: int = 2,
         nr_nops: int = 10,
-        graph_model: type[BaseGraphModel] = RustworkxGraphModel,
     ):
         self.grid_class = grid_class
-        self.graph_model = graph_model
         self.nr_nodes = nr_nodes
         self.nr_sources = nr_sources
         self.nr_nops = nr_nops
@@ -39,9 +37,8 @@ class RadialGridGenerator[T: OldGrid]:
 
         if a seed is provided, this will be used to set rng.
         """
-        grid = self.grid_class.empty(graph_model=self.graph_model)
+        grid = RadialGrid()
 
-        # create nodeArray
         node_generator = NodeGenerator(grid=grid, seed=seed)
 
         nodes, _loads_low, loads_high = node_generator.run(amount=self.nr_nodes)
@@ -73,4 +70,4 @@ class RadialGridGenerator[T: OldGrid]:
             lines = line_generator.run(amount=0, number_of_routes=0)
             grid.add(lines[~np.isin(lines.id, grid.line.id)])
 
-        return grid
+        return create_grid_from_other_grid(self.grid_class, grid)

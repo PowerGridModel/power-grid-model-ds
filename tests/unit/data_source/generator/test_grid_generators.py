@@ -7,22 +7,41 @@ Test for Generator Data Source
 """
 
 import numpy as np
+import pytest
 from power_grid_model import PowerGridModel
 
 from power_grid_model_ds._core.data_source.generator.arrays.line import LineGenerator
 from power_grid_model_ds._core.data_source.generator.arrays.node import NodeGenerator
 from power_grid_model_ds._core.data_source.generator.arrays.source import SourceGenerator
+from power_grid_model_ds._core.data_source.generator.grid import RadialGrid
 from power_grid_model_ds._core.data_source.generator.grid_generators import RadialGridGenerator
-from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
-from power_grid_model_ds._core.model.grids.base import OldGrid
-from power_grid_model_ds._core.power_grid_model_interface import PowerGridModelInterface
 from power_grid_model_ds.arrays import LineArray, NodeArray, SourceArray, SymLoadArray
 from power_grid_model_ds.pgm import convert_grid_to_pgm
+from tests.fixtures.grid_classes import BasicGrid
+
+
+@pytest.fixture
+def grid_with_nodes_and_source() -> RadialGrid:
+    grid = RadialGrid()
+    nodes = NodeArray.zeros(4)
+    nodes.id = [0, 1, 2, 3]
+    nodes.u_rated = [10_500] * 4
+
+    sources = SourceArray.zeros(1)
+    sources.id = [4]
+    sources.node = [0]
+    sources.status = [1]
+    sources.u_ref = [1]
+
+    grid.add(nodes)
+    grid.add(sources)
+
+    return grid
 
 
 def test_generate_random_grid():
     """Generate a random grid with correct structure"""
-    grid_generator = RadialGridGenerator(grid_class=OldGrid)
+    grid_generator = RadialGridGenerator(grid_class=BasicGrid)
     grid = grid_generator.run(seed=0)
 
     # All nodes should be in both graphs
@@ -40,16 +59,9 @@ def test_generate_random_grid():
     assert len(grid.line) == grid.graphs.full.nr_branches
 
 
-def test_graph_generate_random_grid_with_different_graph_engines(graph: BaseGraphModel):
-    """Generate a random grid with correct structure"""
-    grid_generator = RadialGridGenerator(grid_class=OldGrid, graph_model=graph.__class__)
-    grid = grid_generator.run(seed=0)
-    assert isinstance(grid.graphs.active, graph.__class__)
-
-
-def test_generate_random_nodes(grid: OldGrid):
+def test_generate_random_nodes():
     """Generate random nodes"""
-    node_generator = NodeGenerator(grid, seed=0)
+    node_generator = NodeGenerator(RadialGrid(), seed=0)
     nodes, loads_low, loads_high = node_generator.run(amount=2)
 
     # We have generated 2 nodes with load scenarios
@@ -67,9 +79,9 @@ def test_generate_random_nodes(grid: OldGrid):
     assert all(np.isin(loads_low.node, nodes.id))
 
 
-def test_generate_random_sources(grid: OldGrid):
+def test_generate_random_sources():
     """Generate random sources"""
-    source_generator = SourceGenerator(grid=grid, seed=0)
+    source_generator = SourceGenerator(grid=RadialGrid(), seed=0)
     nodes, sources = source_generator.run(amount=1)
 
     # We have generated 1 nodes with load scenarios
@@ -84,21 +96,9 @@ def test_generate_random_sources(grid: OldGrid):
     assert all(np.isin(sources.node, nodes.id))
 
 
-def test_generate_random_lines(grid: OldGrid):
+def test_generate_random_lines(grid_with_nodes_and_source):
     """Generate random lines"""
-    nodes = NodeArray.zeros(4)
-    nodes.id = [0, 1, 2, 3]
-    nodes.u_rated = [10_500] * 4
-
-    sources = SourceArray.zeros(1)
-    sources.id = [4]
-    sources.node = [0]
-    sources.status = [1]
-    sources.u_ref = [1]
-
-    grid.add(nodes)
-    grid.add(sources)
-
+    grid = grid_with_nodes_and_source
     line_generator = LineGenerator(grid=grid, seed=0)
     lines = line_generator.run(amount=2)
 
@@ -111,24 +111,13 @@ def test_generate_random_lines(grid: OldGrid):
     assert isinstance(lines, LineArray)
 
     # All lines have from and to nodes in the nodes array
-    assert all(np.isin(lines.from_node, nodes.id))
-    assert all(np.isin(lines.to_node, nodes.id))
+    assert all(np.isin(lines.from_node, grid.node.id))
+    assert all(np.isin(lines.to_node, grid.node.id))
 
 
-def test_create_routes(grid: OldGrid):
+def test_create_routes(grid_with_nodes_and_source: RadialGrid):
     """Generate new routes"""
-    nodes = NodeArray.zeros(4)
-    nodes.id = [0, 1, 2, 3]
-    nodes.u_rated = [10_500] * 4
-
-    sources = SourceArray.zeros(1)
-    sources.id = [4]
-    sources.node = [0]
-    sources.status = [1]
-    sources.u_ref = [1]
-
-    grid.add(nodes)
-    grid.add(sources)
+    grid = grid_with_nodes_and_source
 
     line_generator = LineGenerator(grid=grid, seed=0)
     assert len(line_generator.line_array) == 0
@@ -144,13 +133,14 @@ def test_create_routes(grid: OldGrid):
     assert sum(inactive_line_mask) == 0
 
     # All lines have from node in sources.node
-    assert all(np.isin(line_generator.line_array.from_node, sources.node))
+    assert all(np.isin(line_generator.line_array.from_node, grid.source.node))
     # All lines have to node in nodes.id
-    assert all(np.isin(line_generator.line_array.to_node, nodes.id))
+    assert all(np.isin(line_generator.line_array.to_node, grid.node.id))
 
 
-def test_determine_number_of_routes(grid: OldGrid):
+def test_determine_number_of_routes():
     """Number of routes"""
+    grid = RadialGrid()
     line_generator = LineGenerator(grid=grid, seed=0)
 
     line_generator.grid.node = NodeArray.zeros(4)
@@ -171,17 +161,8 @@ def test_determine_number_of_routes(grid: OldGrid):
     assert number_of_routes == 3
 
 
-def test_connect_nodes(grid: OldGrid):
-    """Connect nodes"""
-    nodes = NodeArray.zeros(4)
-    nodes.id = [0, 1, 2, 3]
-    nodes.u_rated = [10_500] * 4
-
-    sources = SourceArray.zeros(1)
-    sources.id = [4]
-    sources.node = [0]
-    sources.status = [1]
-    sources.u_ref = [1]
+def test_connect_nodes(grid_with_nodes_and_source: RadialGrid):
+    grid = grid_with_nodes_and_source
 
     line_array = LineArray.zeros(1)
     line_array.id = [5]
@@ -190,8 +171,6 @@ def test_connect_nodes(grid: OldGrid):
     line_array.from_status = [1]
     line_array.to_status = [1]
 
-    grid.add(nodes)
-    grid.add(sources)
     grid.add(line_array)
 
     line_generator = LineGenerator(grid=grid, seed=0)
@@ -208,17 +187,8 @@ def test_connect_nodes(grid: OldGrid):
     assert len(line_generator.line_array) == 2
 
 
-def test_create_nops(grid: OldGrid):
-    """Create normally open points"""
-    nodes = NodeArray.zeros(4)
-    nodes.id = [0, 1, 2, 3]
-    nodes.u_rated = [10_500] * 4
-
-    sources = SourceArray.zeros(1)
-    sources.id = [4]
-    sources.node = [0]
-    sources.status = [1]
-    sources.u_ref = [1]
+def test_create_nops(grid_with_nodes_and_source: RadialGrid):
+    grid = grid_with_nodes_and_source
 
     line_array = LineArray.zeros(2)
     line_array.id = [5, 6]
@@ -227,8 +197,6 @@ def test_create_nops(grid: OldGrid):
     line_array.from_status = [1, 1]
     line_array.to_status = [1, 1]
 
-    grid.add(nodes)
-    grid.add(sources)
     grid.add(line_array)
 
     line_generator = LineGenerator(grid=grid, seed=0)
@@ -248,7 +216,7 @@ def test_create_nops(grid: OldGrid):
 
 def test_generate_random_grid_with_tranformers():
     """Generate a random grid with correct structure"""
-    grid_generator = RadialGridGenerator(grid_class=OldGrid)
+    grid_generator = RadialGridGenerator[BasicGrid](grid_class=BasicGrid)
     grid = grid_generator.run(seed=0, create_10_3_kv_net=True)
 
     # two ten to 3 kv transformers have been added
