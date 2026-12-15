@@ -13,8 +13,9 @@ from power_grid_model_ds._core import fancypy as fp
 from power_grid_model_ds._core.model.arrays.base.array import FancyArray
 from power_grid_model_ds._core.model.constants import EMPTY_ID
 from power_grid_model_ds._core.model.containers._id_tracker import IdTracker
-from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph
+from power_grid_model_ds._core.model.graphs.container import GraphContainer, HasGraphs, add_to_graph, remove_from_graph
 from power_grid_model_ds._core.model.grids.modify import resolve_array_input
+from power_grid_model_ds.arrays import IdArray
 from power_grid_model_ds.manage_ids import rebuild_ids
 
 
@@ -138,6 +139,8 @@ class Grid:
             self._array_types.items(),
             key=lambda item: (item[1]._removal_priority, item[0]),  # noqa: SLF001, pylint: disable=protected-access
         )
+
+        grid_has_graph = isinstance(self, HasGraphs) and self.graphs is not None
         for field, _ in ordered_arrays:
             array = getattr(self, field)
             columns = array.get_id_columns() & set(array.columns)
@@ -149,12 +152,13 @@ class Grid:
             if not mask.any():
                 continue
 
-            removed_ids = set(array.id[mask].tolist()) if "id" in array.columns else set()
+            removed_array = array[mask]
+            removed_ids = set(removed_array.id.tolist()) if isinstance(removed_array, IdArray) else set()
+            if grid_has_graph:
+                remove_from_graph(self.graphs, removed_array)
+
             setattr(self, field, array[~mask])
             ids_to_remove.update(removed_ids - ids_to_remove - {EMPTY_ID})
 
         self.ids._remove(ids_to_remove)  # noqa: SLF001, pylint: disable=protected-access
-
-        if isinstance(self, HasGraphs) and self.graphs is not None:
-            add_to_graph(self.graphs, array)
 

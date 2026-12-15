@@ -81,23 +81,23 @@ class GraphContainer:
             graph = getattr(self, field.name)
             graph.add_branch3_array(branch3_array=branch3_array)
 
-    def delete_node(self, node: NodeArray) -> None:
+    def delete_node(self, node: NodeArray, raise_on_fail: bool = True) -> None:
         """Remove a node from all graphs"""
         for field in dataclasses.fields(self):
             graph = getattr(self, field.name)
-            graph.delete_node_array(node_array=node)
+            graph.delete_node_array(node_array=node, raise_on_fail=raise_on_fail)
 
-    def delete_branch(self, branch: BranchArray) -> None:
+    def delete_branch(self, branch: BranchArray, raise_on_fail: bool = True) -> None:
         """Remove a branch from all graphs"""
         for field in self.graph_attributes:
             graph = getattr(self, field.name)
-            graph.delete_branch_array(branch_array=branch)
+            graph.delete_branch_array(branch_array=branch, raise_on_fail=raise_on_fail)
 
-    def delete_branch3(self, branch: Branch3Array) -> None:
+    def delete_branch3(self, branch: Branch3Array, raise_on_fail: bool = True) -> None:
         """Remove a branch from all graphs"""
         for field in self.graph_attributes:
             graph = getattr(self, field.name)
-            graph.delete_branch3_array(branch3_array=branch)
+            graph.delete_branch3_array(branch3_array=branch, raise_on_fail=raise_on_fail)
 
     def make_active(self, branch: BranchArray) -> None:
         """Add branch to all active_only graphs"""
@@ -170,3 +170,13 @@ def add_to_graph(graphs: GraphContainer, array: FancyArray) -> None:
         graphs.add_branch_array(array)
     elif isinstance(array, Branch3Array):
         graphs.add_branch3_array(array)
+
+
+def remove_from_graph(graphs: GraphContainer, array: FancyArray) -> None:
+    """Update a graph container after removing an array from a grid."""
+    if isinstance(array, NodeArray):
+        graphs.delete_node(array, raise_on_fail=True)
+    elif isinstance(array, BranchArray):
+        graphs.delete_branch(array, raise_on_fail=False)
+    elif isinstance(array, Branch3Array):
+        graphs.delete_branch3(array, raise_on_fail=False)
