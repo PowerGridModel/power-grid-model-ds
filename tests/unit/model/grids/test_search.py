@@ -78,16 +78,16 @@ class TestGetBranchesInPath:
 
 def test_component_three_winding_transformer(grid_with_3wt):
     substation_nodes = grid_with_3wt.node.filter(node_type=NodeType.SUBSTATION_NODE.value).id
-    with grid_with_3wt.graphs.active_graph.tmp_remove_nodes(substation_nodes):
-        component_list = grid_with_3wt.graphs.active_graph.get_components()
+    with grid_with_3wt.graphs.active.tmp_remove_nodes(substation_nodes):
+        component_list = grid_with_3wt.graphs.active.get_components()
 
     # check the components are as expected
     # use sets to make sure the order of the components is not important
     component_sets = set(frozenset(component) for component in component_list)
     assert component_sets == {frozenset({108, 109}), frozenset({107}), frozenset({105, 106}), frozenset({104})}
 
-    path_1, distance_1 = grid_with_3wt.graphs.active_graph.get_shortest_path(101, 104)
-    path_2, distance_2 = grid_with_3wt.graphs.active_graph.get_shortest_path(101, 107)
+    path_1, distance_1 = grid_with_3wt.graphs.active.get_shortest_path(101, 104)
+    path_2, distance_2 = grid_with_3wt.graphs.active.get_shortest_path(101, 107)
     assert path_1 == [101, 102, 104]
     assert path_2 == [101, 103, 107]
     assert distance_1 == 2

@@ -55,7 +55,7 @@ def get_typed_branches(grid: "OldGrid", branch_ids: list[int] | npt.NDArray[np.i
 
 def get_nearest_substation_node(grid: "OldGrid", node_id: int):
     """See Grid.get_nearest_substation_node()"""
-    connected_nodes = grid.graphs.active_graph.get_connected(node_id=node_id, inclusive=True)
+    connected_nodes = grid.graphs.active.get_connected(node_id=node_id, inclusive=True)
     substation_nodes = grid.node.filter(node_type=NodeType.SUBSTATION_NODE.value)
 
     for node in connected_nodes:
@@ -71,7 +71,7 @@ def get_downstream_nodes(grid: "OldGrid", node_id: int, inclusive: bool = False)
     if node_id in substation_nodes.id:
         raise NotImplementedError("get_downstream_nodes is not implemented for substation nodes!")
 
-    return grid.graphs.active_graph.get_downstream_nodes(
+    return grid.graphs.active.get_downstream_nodes(
         node_id=node_id, start_node_ids=list(substation_nodes.id), inclusive=inclusive
     )
 

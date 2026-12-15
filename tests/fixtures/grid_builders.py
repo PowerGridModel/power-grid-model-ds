@@ -235,7 +235,7 @@ def build_topologically_full_grid[T: FullGrid](grid: T) -> T:  # noqa: PLR0915
             * Voltage Regulators:     13001-13004, 23001-23004
             * Tap Regulators:         13005-13006, 23005-23006
     """
-
+    # ToDO (txt grid?)
     # Nodes: 8 per grid (1 central + 7 for branch connections)
     nodes = grid.node.__class__.zeros(16)
     nodes["id"] = [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008]

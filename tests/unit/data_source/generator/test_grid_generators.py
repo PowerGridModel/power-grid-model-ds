@@ -24,8 +24,8 @@ def test_generate_random_grid():
     grid = grid_generator.run(seed=0)
 
     # All nodes should be in both graphs
-    assert len(grid.graphs.active_graph.external_ids) == len(grid.node)
-    assert len(grid.graphs.complete_graph.external_ids) == len(grid.node)
+    assert len(grid.graphs.active.external_ids) == len(grid.node)
+    assert len(grid.graphs.full.external_ids) == len(grid.node)
 
     assert len(grid.node) == 102
     assert len(grid.source) == 2
@@ -34,15 +34,15 @@ def test_generate_random_grid():
     inactive_mask = np.logical_or(grid.line.from_status == 0, grid.line.to_status == 0)
     inactive_lines = grid.line[inactive_mask]
     assert len(inactive_lines) == 10
-    assert len(grid.line) - 10 == grid.graphs.active_graph.nr_branches
-    assert len(grid.line) == grid.graphs.complete_graph.nr_branches
+    assert len(grid.line) - 10 == grid.graphs.active.nr_branches
+    assert len(grid.line) == grid.graphs.full.nr_branches
 
 
 def test_graph_generate_random_grid_with_different_graph_engines(graph: BaseGraphModel):
     """Generate a random grid with correct structure"""
     grid_generator = RadialGridGenerator(grid_class=OldGrid, graph_model=graph.__class__)
     grid = grid_generator.run(seed=0)
-    assert isinstance(grid.graphs.active_graph, graph.__class__)
+    assert isinstance(grid.graphs.active, graph.__class__)
 
 
 def test_generate_random_nodes(grid: OldGrid):

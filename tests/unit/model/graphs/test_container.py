@@ -51,12 +51,12 @@ def test_add_branch3(
 ):
     graph_container_with_5_nodes.add_branch3_array(three_winding_transformers)
     for from_node, to_node in [(1, 2), (1, 4), (1, 5), (4, 5)]:
-        assert graph_container_with_5_nodes.active_graph.has_branch(from_node, to_node)
-        assert graph_container_with_5_nodes.complete_graph.has_branch(from_node, to_node)
+        assert graph_container_with_5_nodes.active.has_branch(from_node, to_node)
+        assert graph_container_with_5_nodes.full.has_branch(from_node, to_node)
 
     for from_node, to_node in [(1, 3), (2, 3)]:
-        assert not graph_container_with_5_nodes.active_graph.has_branch(from_node, to_node)
-        assert graph_container_with_5_nodes.complete_graph.has_branch(from_node, to_node)
+        assert not graph_container_with_5_nodes.active.has_branch(from_node, to_node)
+        assert graph_container_with_5_nodes.full.has_branch(from_node, to_node)
 
 
 def test_delete_branch3(
@@ -65,16 +65,16 @@ def test_delete_branch3(
     graph_container_with_5_nodes.add_branch3_array(three_winding_transformers)
     graph_container_with_5_nodes.delete_branch3(three_winding_transformers[0])
 
-    assert not graph_container_with_5_nodes.active_graph.has_branch(1, 2)
-    assert not graph_container_with_5_nodes.complete_graph.has_branch(1, 2)
+    assert not graph_container_with_5_nodes.active.has_branch(1, 2)
+    assert not graph_container_with_5_nodes.full.has_branch(1, 2)
     for from_node, to_node in [(1, 4), (1, 5), (4, 5)]:
-        assert graph_container_with_5_nodes.active_graph.has_branch(from_node, to_node)
-        assert graph_container_with_5_nodes.complete_graph.has_branch(from_node, to_node)
+        assert graph_container_with_5_nodes.active.has_branch(from_node, to_node)
+        assert graph_container_with_5_nodes.full.has_branch(from_node, to_node)
     graph_container_with_5_nodes.delete_branch3(three_winding_transformers[1])
 
     for from_node, to_node in [(1, 2), (1, 4), (1, 5), (4, 5)]:
-        assert not graph_container_with_5_nodes.active_graph.has_branch(from_node, to_node)
-        assert not graph_container_with_5_nodes.complete_graph.has_branch(from_node, to_node)
+        assert not graph_container_with_5_nodes.active.has_branch(from_node, to_node)
+        assert not graph_container_with_5_nodes.full.has_branch(from_node, to_node)
 
 
 def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
@@ -93,11 +93,11 @@ def test_rebuild_graphs_active_three_winding(basic_grid: OldGrid):
 
     basic_grid.rebuild_graphs()
     graphs = basic_grid.graphs
-    assert basic_grid.graphs.complete_graph.nr_nodes == graphs.complete_graph.nr_nodes
-    assert basic_grid.graphs.complete_graph.nr_branches == 6 + 3
+    assert basic_grid.graphs.full.nr_nodes == graphs.full.nr_nodes
+    assert basic_grid.graphs.full.nr_branches == 6 + 3
 
-    assert basic_grid.graphs.active_graph.nr_nodes == graphs.active_graph.nr_nodes
-    assert basic_grid.graphs.active_graph.nr_branches == 5 + 3
+    assert basic_grid.graphs.active.nr_nodes == graphs.active.nr_nodes
+    assert basic_grid.graphs.active.nr_branches == 5 + 3
 
 
 def test_rebuild_graphs_partially_active_three_winding(basic_grid: OldGrid):
@@ -116,18 +116,18 @@ def test_rebuild_graphs_partially_active_three_winding(basic_grid: OldGrid):
 
     basic_grid.rebuild_graphs()
     graphs = basic_grid.graphs
-    assert basic_grid.graphs.complete_graph.nr_nodes == graphs.complete_graph.nr_nodes
-    assert basic_grid.graphs.complete_graph.nr_branches == 6 + 3
+    assert basic_grid.graphs.full.nr_nodes == graphs.full.nr_nodes
+    assert basic_grid.graphs.full.nr_branches == 6 + 3
 
-    basic_grid.graphs.active_graph.has_branch(1000, 1002)
-    basic_grid.graphs.active_graph.has_branch(1001, 1002)
+    basic_grid.graphs.active.has_branch(1000, 1002)
+    basic_grid.graphs.active.has_branch(1001, 1002)
 
-    assert basic_grid.graphs.active_graph.nr_nodes == graphs.active_graph.nr_nodes
-    assert basic_grid.graphs.active_graph.nr_branches == 5 + 1
+    assert basic_grid.graphs.active.nr_nodes == graphs.active.nr_nodes
+    assert basic_grid.graphs.active.nr_branches == 5 + 1
 
-    basic_grid.graphs.active_graph.has_branch(1000, 1001)
-    assert not basic_grid.graphs.active_graph.has_branch(1000, 1002)
-    assert not basic_grid.graphs.active_graph.has_branch(1001, 1002)
+    basic_grid.graphs.active.has_branch(1000, 1001)
+    assert not basic_grid.graphs.active.has_branch(1000, 1002)
+    assert not basic_grid.graphs.active.has_branch(1001, 1002)
 
 
 def test_rebuild_graphs_invalid_arrays(basic_grid: OldGrid):

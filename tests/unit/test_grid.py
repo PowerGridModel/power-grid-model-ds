@@ -105,8 +105,8 @@ class TestGridAdd:
 
         grid.add(nodes)
 
-        assert grid.graphs.active_graph.nr_nodes == 2
-        assert grid.graphs.complete_graph.nr_nodes == 2
+        assert grid.graphs.active.nr_nodes == 2
+        assert grid.graphs.full.nr_nodes == 2
 
     def test_rejects_unknown_field_name(self):
         with pytest.raises(TypeError, match="Unknown array field 'source'"):

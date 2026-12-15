@@ -47,8 +47,8 @@ def set_feeder_ids(grid: "OldGrid"):
     _set_is_feeder(grid=grid)
     _reset_feeder_ids(grid)
     feeder_node_ids = grid.node.filter(node_type=NodeType.SUBSTATION_NODE)["id"]
-    with grid.graphs.active_graph.tmp_remove_nodes(feeder_node_ids.tolist()):
-        components = grid.graphs.active_graph.get_components()
+    with grid.graphs.active.tmp_remove_nodes(feeder_node_ids.tolist()):
+        components = grid.graphs.active.get_components()
     for component_node_ids in components:
         component_branches = _get_active_component_branches(grid, component_node_ids)
 

@@ -26,10 +26,10 @@ if TYPE_CHECKING:
 class GraphContainer:
     """Contains graphs"""
 
-    active_graph: BaseGraphModel
+    active: BaseGraphModel
     """The graph containing only active branches."""
 
-    complete_graph: BaseGraphModel
+    full: BaseGraphModel
     """The graph containing all branches."""
 
     def __repr__(self) -> str:
@@ -59,8 +59,8 @@ class GraphContainer:
         """
 
         return cls(
-            active_graph=graph_model(active_only=True),
-            complete_graph=graph_model(active_only=False),
+            active=graph_model(active_only=True),
+            full=graph_model(active_only=False),
         )
 
     def add_node_array(self, node_array: NodeArray) -> None:

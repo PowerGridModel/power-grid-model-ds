@@ -45,8 +45,8 @@ def test_from_extended_grid():
     assert_equal(grid.line.data, extended_grid.line.data[grid.line.columns])
     assert grid.node.size
     assert grid.branches.size
-    assert grid.graphs.active_graph.nr_nodes == len(grid.node)
-    assert grid.graphs.complete_graph.nr_nodes == len(grid.branches)
+    assert grid.graphs.active.nr_nodes == len(grid.node)
+    assert grid.graphs.full.nr_nodes == len(grid.branches)
 
     assert extended_grid.ids.as_set == grid.ids.as_set
     assert extended_grid.ids.max() == grid.ids.max()
@@ -68,20 +68,20 @@ def test_basic_grid_fixture(basic_grid: OldGrid):
     assert len(inactive_lines) == 1
 
     # All nodes should be in both graphs
-    assert len(grid.graphs.active_graph.external_ids) == len(grid.node)
-    assert len(grid.graphs.complete_graph.external_ids) == len(grid.node)
+    assert len(grid.graphs.active.external_ids) == len(grid.node)
+    assert len(grid.graphs.full.external_ids) == len(grid.node)
 
     nr_branches = len(grid.line) + len(grid.transformer) + len(grid.link)
-    assert nr_branches == grid.graphs.complete_graph.nr_branches
-    assert nr_branches - 1 == grid.graphs.active_graph.nr_branches
+    assert nr_branches == grid.graphs.full.nr_branches
+    assert nr_branches - 1 == grid.graphs.active.nr_branches
 
     inactive_mask = np.logical_or(grid.line.from_status == 0, grid.line.to_status == 0)
     inactive_lines = grid.line[inactive_mask]
     # we have placed 1 normally open point
     assert len(inactive_lines) == 1
 
-    assert len(grid.line) + len(grid.transformer) + len(grid.link) - 1 == grid.graphs.active_graph.nr_branches
-    assert len(grid.line) + len(grid.transformer) + len(grid.link) == grid.graphs.complete_graph.nr_branches
+    assert len(grid.line) + len(grid.transformer) + len(grid.link) - 1 == grid.graphs.active.nr_branches
+    assert len(grid.line) + len(grid.transformer) + len(grid.link) == grid.graphs.full.nr_branches
 
 
 @pytest.mark.parametrize("grid_class", [OldGrid, ExtendedGrid])
@@ -90,8 +90,8 @@ def test_repr_includes_graph_and_arrays(grid_class: type[OldGrid]):
     repr_str = repr(basic_grid)
 
     assert "graphs=GraphContainer(" in repr_str
-    assert "active_graph=" in repr_str
-    assert "complete_graph=" in repr_str
+    assert "active=" in repr_str
+    assert "full=" in repr_str
 
     assert "node=" in repr_str
     assert "line=" in repr_str
@@ -135,6 +135,6 @@ class TestReindex:
         assert grid.node.id.tolist() == [1, 2, 5]
         assert grid.line.id.tolist() == [3, 4]
 
-        path, num_edges = grid.graphs.complete_graph.get_shortest_path(1, 5)
+        path, num_edges = grid.graphs.full.get_shortest_path(1, 5)
         assert path == [1, 2, 5]
         assert num_edges == 2

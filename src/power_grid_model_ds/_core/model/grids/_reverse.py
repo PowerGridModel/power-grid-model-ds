@@ -66,7 +66,7 @@ def get_reversed_branches(grid: "OldGrid") -> BranchArray:
 
 def _get_reverted_branches_for_source(grid: "OldGrid", source: SourceArray, branches: BranchArray) -> list[int]:
 
-    nodes_in_order = grid.graphs.active_graph.get_connected(source.node.item(), inclusive=True)
+    nodes_in_order = grid.graphs.active.get_connected(source.node.item(), inclusive=True)
 
     other_source_nodes = grid.source.exclude(source.id).node.tolist()
 

@@ -154,3 +154,7 @@ class Grid:
             ids_to_remove.update(removed_ids - ids_to_remove - {EMPTY_ID})
 
         self.ids._remove(ids_to_remove)  # noqa: SLF001, pylint: disable=protected-access
+
+        if isinstance(self, HasGraphs) and self.graphs is not None:
+            add_to_graph(self.graphs, array)
+
