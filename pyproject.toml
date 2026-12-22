@@ -74,6 +74,7 @@ doc = [
 ]
 
 [tool.uv]
+constraint-dependencies = ["docutils>=0.23.1; python_full_version >= '3.13'"]
 default-groups = [
     "dev",
     "doc",
