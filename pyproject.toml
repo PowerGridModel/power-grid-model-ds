@@ -65,12 +65,12 @@ dev = [
 ]
 
 doc = [
-  "sphinx>=9.1.0",
-  "myst-nb>=1.4.0",
-  "sphinx_rtd_theme>=3.1.0",
-  "readthedocs-sphinx-search>=0.3.2",
-  "sphinx-hoverxref>=1.4.2",
-  "numpydoc>=1.11.0",
+  "sphinx>=9.2.0; python_full_version >= '3.13'",
+  "myst-nb>=1.4.0; python_full_version >= '3.13'",
+  "sphinx_rtd_theme>=3.1.0; python_full_version >= '3.13'",
+  "readthedocs-sphinx-search>=0.3.2; python_full_version >= '3.13'",
+  "sphinx-hoverxref>=1.4.2; python_full_version >= '3.13'",
+  "numpydoc>=1.11.0; python_full_version >= '3.13'",
 ]
 
 [tool.uv]
