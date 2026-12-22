@@ -65,7 +65,7 @@ dev = [
 ]
 
 doc = [
-  "sphinx==9.2.0; python_full_version >= '3.13'",
+  "sphinx>=9.2.0; python_full_version >= '3.13'",
   "myst-nb>=1.4.0; python_full_version >= '3.13'",
   "sphinx_rtd_theme>=3.1.0; python_full_version >= '3.13'",
   "readthedocs-sphinx-search>=0.3.2; python_full_version >= '3.13'",
