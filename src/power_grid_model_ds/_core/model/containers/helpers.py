@@ -18,7 +18,7 @@ _logger = logging.getLogger("power_grid_model_ds.fancypy")  # public location of
 
 def reindex_ids(container: "FancyArrayContainer") -> dict[int, int]:
     """See FancyArrayContainer.recalculate_ids()"""
-    new_ids = np.arange(1, len(container.ids) + 1)
+    new_ids = range(1, len(container.ids) + 1)
     mapping = dict(zip(container.ids, new_ids, strict=True))
     vectorized_map_get = np.vectorize(mapping.get)
     for array in container.all_arrays():
