@@ -62,7 +62,8 @@ jobs:
         if: ${{ always() }}
         run: poe clean_notebooks --check
       - name: test notebooks
-        if: ${{ always() }}
+        # Skip testing notebooks on Python 3.12 due to minimum 3.13 version for docs group
+        if: ${{ always() && matrix.python-version != '3.12' }}
         run: poe test_notebooks
       - name: lock
         if: ${{ always() }}
