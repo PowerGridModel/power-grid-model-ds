@@ -117,6 +117,42 @@ class TestSetItem:
             fancy_test_array.filter = 123
 
 
+class TestFreeze:
+    def test_is_frozen(self, fancy_test_array: FancyTestArray):
+        assert not fancy_test_array.is_frozen
+
+        fancy_test_array.freeze()
+        assert fancy_test_array.is_frozen
+
+        fancy_test_array.unfreeze()
+        assert not fancy_test_array.is_frozen
+
+    def test_freeze_data(self, fancy_test_array: FancyTestArray):
+        fancy_test_array.freeze()
+
+        assert not fancy_test_array.data.flags.writeable
+        with pytest.raises(ValueError, match="read-only"):
+            fancy_test_array.data["test_int"][0] = 123
+
+    def test_unfreeze_data(self, fancy_test_array: FancyTestArray):
+        fancy_test_array.freeze()
+        fancy_test_array.unfreeze()
+
+        assert fancy_test_array.data.flags.writeable
+        fancy_test_array.id[0] = 123
+        assert fancy_test_array.id[0] == 123
+
+    def test_freeze_id(self, fancy_test_array: FancyTestArray):
+        fancy_test_array.freeze()
+        with pytest.raises(ValueError, match="read-only"):
+            fancy_test_array.id[0] = 123
+
+    def test_init_writable_by_default(self, fancy_test_array: FancyTestArray):
+        array = FancyTestArray(fancy_test_array.data)
+
+        assert array.data.flags.writeable
+
+
 class TestEquality:
     def test_array_equal(self, fancy_test_array: FancyTestArray):
         assert fp.array_equal(fancy_test_array, fancy_test_array.copy())
