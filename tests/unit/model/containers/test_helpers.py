@@ -85,6 +85,7 @@ class TestReindexIds:
             9999: 6,
         }
         assert mapping == expected_mapping
+        assert all(type(value) is int for value in mapping.values())
 
         # Check that the ids have been recalculated correctly
         assert minimal_node_line_container.ids == {1, 2, 3, 4, 5, 6}
