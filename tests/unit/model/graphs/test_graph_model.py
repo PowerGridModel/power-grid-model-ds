@@ -12,9 +12,21 @@ import pytest
 
 from power_grid_model_ds._core.model.graphs.errors import GraphError
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
+from power_grid_model_ds._core.model.graphs.models.rustworkx import RustworkxGraphModel
 from power_grid_model_ds.errors import MissingBranchError, MissingNodeError, NoPathBetweenNodes
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
+
+
+class GraphModelWithExtraState(RustworkxGraphModel):
+    extra_state: list[int]
+    owner: RustworkxGraphModel
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.extra_state = [1]
+        # This self-reference verifies deepcopy memoizes the copy before copying its attributes.
+        self.owner = self
 
 
 class TestBasicGraphFunctions:
@@ -446,6 +458,86 @@ class TestFindFirstConnected:
         graph.add_node(99)
         with pytest.raises(MissingNodeError):
             graph.find_first_connected(1, candidate_node_ids=[99])
+
+
+class TestDeepcopy:
+    @pytest.fixture
+    def graph_with_2_nodes_and_branch(self) -> GraphModelWithExtraState:
+        graph = GraphModelWithExtraState()
+        graph.add_node(1)
+        graph.add_node(2)
+        graph.add_branch(1, 2)
+        return graph
+
+    def test_graph_changes_after_deepcopy_are_independent(
+        self, graph_with_2_nodes_and_branch: GraphModelWithExtraState
+    ):
+        graph = graph_with_2_nodes_and_branch
+
+        # When I deepcopy the graph and add a node and branch to the copy
+        copied_graph = deepcopy(graph)
+        copied_graph.add_node(3)
+        copied_graph.add_branch(2, 3)
+
+        # Then we expect the copy to contain the new node and branch
+        assert copied_graph._graph.num_nodes() == 3
+        assert copied_graph._graph.num_edges() == 2
+        assert 3 in copied_graph.external_ids
+        assert copied_graph.has_branch(2, 3)
+
+        # And we expect the original graph to remain unchanged
+        assert copied_graph._graph is not graph._graph
+        assert graph._graph.num_nodes() == 2
+        assert graph._graph.num_edges() == 1
+        assert 3 not in graph.external_ids
+        assert not graph.has_branch(2, 3)
+
+    def test_deepcopy_copies_subclass_attributes(self, graph_with_2_nodes_and_branch: GraphModelWithExtraState):
+        graph = graph_with_2_nodes_and_branch
+        graph._three_winding_nodes.add((1, 2, 3))
+
+        # When I deepcopy the graph
+        copied_graph = deepcopy(graph)
+
+        # Then we expect the subclass and all its attributes to be copied independently
+        assert isinstance(copied_graph, GraphModelWithExtraState)
+        assert copied_graph._graph is not graph._graph
+        assert copied_graph == graph
+        assert copied_graph._internal_to_external is not graph._internal_to_external
+        assert copied_graph._internal_to_external == graph._internal_to_external
+        assert copied_graph._external_to_internal is not graph._external_to_internal
+        assert copied_graph._external_to_internal == graph._external_to_internal
+        assert copied_graph._three_winding_nodes is not graph._three_winding_nodes
+        assert copied_graph._three_winding_nodes == graph._three_winding_nodes
+        assert copied_graph.extra_state is not graph.extra_state
+        assert copied_graph.extra_state == graph.extra_state
+
+        # Then we expect the self-reference to resolve to the copied graph.
+        assert copied_graph.owner is copied_graph
+
+        # When I mutate the copied state
+        copied_graph.extra_state.append(2)
+        copied_graph._three_winding_nodes.add((3, 4, 5))
+
+        # Then we expect the original state to remain unchanged
+        assert graph.extra_state == [1]
+        assert (3, 4, 5) not in graph._three_winding_nodes
+
+    @pytest.mark.parametrize(
+        "attribute", ["_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"]
+    )
+    def test_deepcopy_preserves_shared_attributes(
+        self, graph_with_2_nodes_and_branch: GraphModelWithExtraState, attribute: str
+    ):
+        graph = graph_with_2_nodes_and_branch
+        value = getattr(graph, attribute)
+
+        # When I deepcopy an attribute before its owning graph in the same operation
+        copied_value, copied_graph = deepcopy((value, graph))
+
+        # Then we expect the graph to reuse that attribute's copy from the memo
+        assert copied_value is not value
+        assert getattr(copied_graph, attribute) is copied_value
 
 
 class TestEq:

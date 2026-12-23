@@ -4,6 +4,10 @@
 
 """Tracks a set of ids and its maximum value."""
 
+from typing import Any, Self
+
+from power_grid_model_ds._core.utils.misc import shallow_deepcopy
+
 
 class IdTracker:
     """Wrapper around a set of ids that keeps track of the maximum id."""
@@ -37,3 +41,7 @@ class IdTracker:
         if not isinstance(other, self.__class__):
             return False
         return self._ids == other._ids and self._max_id == other._max_id
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Copy the tracker using a shallow set copy for immutable integer IDs."""
+        return shallow_deepcopy(obj=self, memo=memo, shallow_copy_attrs=["_ids"])

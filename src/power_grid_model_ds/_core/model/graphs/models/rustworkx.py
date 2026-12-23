@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-import logging
 from collections.abc import Generator
+from typing import Any, Self
 
 import rustworkx as rx
 from rustworkx import NoEdgeBetweenNodes
@@ -12,8 +12,7 @@ from rustworkx.visit import BFSVisitor, DFSVisitor, PruneSearch, StopSearch
 from power_grid_model_ds._core.model.graphs.errors import MissingBranchError, MissingNodeError, NoPathBetweenNodes
 from power_grid_model_ds._core.model.graphs.models._rustworkx_search import find_fundamental_cycles_rustworkx
 from power_grid_model_ds._core.model.graphs.models.base import BaseGraphModel
-
-_logger = logging.getLogger(__name__)
+from power_grid_model_ds._core.utils.misc import shallow_deepcopy
 
 
 class RustworkxGraphModel(BaseGraphModel):
@@ -146,6 +145,20 @@ class RustworkxGraphModel(BaseGraphModel):
 
     def _all_branches(self) -> Generator[tuple[int, int], None, None]:
         return ((source, target) for source, target in self._graph.edge_list())
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Implement custom deepcopy for performance improvements
+
+        The rustworkx PyGraph deepcopy is very slow, since it also deepcopies all internal references.
+        Since we only use integer or None references, this is not needed in our usecase.
+
+        The shallow copy is good enough for us: https://www.rustworkx.org/stable/0.12/apiref/rustworkx.PyGraph.copy.html
+        """
+        return shallow_deepcopy(
+            obj=self,
+            memo=memo,
+            shallow_copy_attrs=["_graph", "_internal_to_external", "_external_to_internal", "_three_winding_nodes"],
+        )
 
 
 class _DfsNodeVisitor(DFSVisitor):

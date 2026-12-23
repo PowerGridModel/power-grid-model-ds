@@ -5,7 +5,8 @@
 """Misc utils"""
 
 from collections.abc import Sequence
-from typing import get_type_hints
+from copy import deepcopy
+from typing import Any, get_type_hints
 
 import numpy as np
 
@@ -96,3 +97,20 @@ def find_diff_masks_with_equal_nan(array1: np.ndarray, array2: np.ndarray) -> tu
     array1_diff_mask = np.isin(inf_array1, inf_array2, invert=True)
     array2_diff_mask = np.isin(inf_array2, inf_array1, invert=True)
     return array1_diff_mask, array2_diff_mask
+
+
+def shallow_deepcopy(obj: Any, memo: dict[int, Any], shallow_copy_attrs: list[str]) -> Any:
+    """Deep-copy an object while using shallow copies for selected attributes."""
+    if id(obj) in memo:
+        return memo[id(obj)]
+
+    copied_instance = object.__new__(type(obj))
+    memo[id(obj)] = copied_instance
+
+    for attr_name in shallow_copy_attrs:
+        value = getattr(obj, attr_name)
+        if id(value) not in memo:
+            memo[id(value)] = value.copy()
+
+    copied_instance.__dict__.update(deepcopy(obj.__dict__, memo))
+    return copied_instance
