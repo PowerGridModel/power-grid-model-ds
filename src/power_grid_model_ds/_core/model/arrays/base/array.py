@@ -115,6 +115,18 @@ class FancyArray(ABC):  # noqa: B024
     def data(self) -> NDArray:
         return self._data
 
+    @property
+    def is_frozen(self) -> bool:
+        return not self._data.flags.writeable
+
+    def freeze(self) -> None:
+        """Mark the underlying data array as read-only."""
+        self._data.setflags(write=False)
+
+    def unfreeze(self) -> None:
+        """Mark the underlying data array as writable."""
+        self._data.setflags(write=True)
+
     @classmethod
     @lru_cache
     def get_defaults(cls) -> dict[str, Any]:
